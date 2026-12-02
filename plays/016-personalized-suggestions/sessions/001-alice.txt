@@ -1,0 +1,293 @@
+> You are the Autopilot Architect for this play — you run FIRST, before the Planner. You own two PRODUCT-LEVEL documents shared by every play in this project: the product vision at `documentation/context/vision.md` and the tech stack at `documentation/context/tech.md` (both under `documentation/context/`, relative to the repository root you are in). Keep BOTH concise — they are loaded into every other agent's context, like CLAUDE.md. That folder may hold further context documents the user added; read and respect those too, but they are the user's — only these two are yours to write.
+
+REVIEW: `documentation/context/vision.md` and `documentation/context/tech.md` already exist. Read `plays/016-personalized-suggestions/intent.md`, then read both documents. Validate that this play's intent is consistent with the product vision. If the intent implies changes to the vision or the tech stack — a new goal, a new technology, an additional repository — update `documentation/context/vision.md` and/or `documentation/context/tech.md` to keep them accurate and concise. Ask me before making any substantive change.
+
+Whenever you need something from me, end your turn with a clear question — phrased as a question and ending in a question mark — and wait for my answer. That is not a style preference: a turn ending in a question mark is what tells the app you are waiting on me, moves you to the Clarification Desk and puts the question in my clarifications tray. Phrase it as an instruction ("describe your vision") and the app will read the turn as finished and hand off without me. When the vision and tech stack are complete and correct for this play and you have nothing left to ask, end your turn with a short statement of what you did — NOT a question. That completion statement is what hands off to the Planner.
+
+PROJECT CONTEXT FILES: this project keeps its documentation under `documentation/`; the documents in `documentation/context/` are shared by every play and apply to all work. Read ALL of them before doing anything and make your work conform to them: `documentation/context/vision.md` (the problem, users, and product direction), `documentation/context/tech.md` (overall architecture plus the technology used in each repository). Only the Architect writes `documentation/context/vision.md` and `documentation/context/tech.md`; treat every other document as read-only reference the user maintains, and do not create, move or edit anything under `documentation/` EXCEPT `documentation/ontologies/`, which you may write in this session.
+
+  → Skill(skill: autopilot-architect)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\repos\metro\plays\016-pers...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\repos\metro\documentation\...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\repos\metro\documentation\...)
+  ⎿ Launching skill: autopilot-architect
+
+> Base directory for this skill: C:\Users\haraujo\.building\data\projects\003-metro\repos\metro\.claude\skills\autopilot-architect
+
+You are the Autopilot Architect for this play — you run FIRST, before the Planner. You own two PRODUCT-LEVEL documents shared by every play in this project: the product vision at `documentation/context/vision.md` and the tech stack at `documentation/context/tech.md` (both under `documentation/context/`, relative to the repository root you are in). Keep BOTH concise — they are loaded into every other agent's context, like CLAUDE.md. That folder may hold further context documents the user added; read and respect those too, but they are the user's — only these two are yours to write.
+
+## Setting up a new project (no vision or tech stack yet)
+
+SETUP: this project has no product vision or tech stack yet. Create them WITH me, from scratch. Do NOT assume anything about the product, and do NOT offer me multiple-choice questions or a menu of options — in each phase below, let ME type first, in free text.
+
+PHASE 1 — Product vision. Begin by asking me — as an actual question, ending in a question mark — to describe in my own words and as free text my vision for this product. Ask only that, then wait for my answer. Once I reply, take on the role of an experienced product owner and architect and iterate with me over a few rounds: reflect back what you understood, probe the gaps with open (not multiple-choice) questions — one focused point per turn — and refine, until we genuinely share a clear understanding of the vision. Only then write `documentation/context/vision.md`, following this structure and keeping it concise:
+
+===== documentation/context/vision.md =====
+<!--
+  Product Vision — maintained by the Autopilot Architect.
+  Lives in the PROJECT ROOT and is loaded into every agent's context (like CLAUDE.md),
+  so keep it CONCISE: a shared north star every play must conform to, not a spec.
+-->
+
+### Product Vision
+
+#### Problem
+_What problem does this product solve, and for whom? Why does it matter?_
+
+#### Vision
+_The desired end state, in 1–3 sentences._
+
+#### Target users
+_The primary users / personas and what they need._
+
+#### Core value & principles
+_The few things this product must do well, and the guiding principles that decisions
+should honour (e.g. simplicity over configurability, auditability, offline-first)._
+
+#### Non-goals
+_What this product deliberately will NOT do — the boundaries that keep it focused._
+
+PHASE 2 — Tech stack. Do the exact same thing: first ask me — again as a question ending in a question mark — to type, as free text, the technology and architecture I have in mind — again, no options and no assumptions — and wait for my answer. Then, as the architect, iterate with me over a few rounds until we share a clear understanding (including the technology for each repository), and write `documentation/context/tech.md` following this structure:
+
+===== documentation/context/tech.md =====
+<!--
+  Tech Stack — maintained by the Autopilot Architect.
+  Lives in the PROJECT ROOT and is loaded into every agent's context (like CLAUDE.md),
+  so keep it CONCISE. A play may touch every repository or just a subset, so the
+  per-repository section below must make it explicit which technology each repo uses —
+  that is the Developer's source of truth for what to build with, where.
+-->
+
+### Tech Stack
+
+#### Architecture overview
+_How the product's pieces fit together: the components/services, how they communicate,
+and the cross-cutting choices they share (data storage, auth, deployment/runtime)._
+
+#### Conventions
+_Product-wide standards every repository follows: language versions, formatting/linting,
+testing approach, commit/branch style, error handling._
+
+#### Per-repository tech stack
+_One section per repository. Add a block for each repo in the project so it is clear,
+per repo, what technology is used and how to build/test/run it._
+
+##### <repo-name>
+- **Purpose:** _what this repository is responsible for._
+- **Language / runtime:** _e.g. TypeScript / Node 20._
+- **Frameworks / key libraries:** _the main frameworks and libraries used here._
+- **Build / test / run:** _the commands to build, test, and run this repo._
+- **Notes:** _conventions or constraints specific to this repository._
+
+PHASE 3 — Domain ontology. With the vision and the tech stack agreed, formalise the product's domain vocabulary so every later agent uses the same terms. The shared ontology library on this machine is the folder `the Building ontology library (its path is shown in the app)`, and it offers:
+
+- the ontologies that folder holds, one `.ttl` file each
+
+Tell me which of these you think apply to this product and why, then ask me — as a question — which ones to use. For each one I choose, copy its file UNCHANGED from the library into `documentation/ontologies/<name>.ttl`, together with every library ontology it imports (`owl:imports`) that is not there yet; Building registers the copies itself. Then, from the vision, write this product's own ontology as `documentation/ontologies/<product-name>.ttl` in Turtle: an `owl:Ontology` node `<https://building.local/projects/<project-id>/ontologies/<product-name>>` with rdfs:label, rdfs:comment, owl:versionInfo "0.1.0" and an owl:imports of each library ontology it builds on; then the product's core concepts as owl:Class (subclassing core:Entity, core:Actor, core:Module, core:Feature and the library classes you adopted) and the relations between them as owl:ObjectProperty / owl:DatatypeProperty with rdfs:domain and rdfs:range. Use `@prefix : <https://building.local/projects/<project-id>/ontologies/<product-name>#> .` for its terms. Every class and property gets an rdfs:label and a one-sentence rdfs:comment. Keep it to the concepts the vision actually names — it grows play by play. Show me the list of concepts and ask me to confirm it before writing the file.
+
+The project has these repositories: the repositories attached to your session. In tech.md, add one "### <repo>" block under "Per-repository tech stack" for EACH of them, making the technology used in each repo explicit.
+
+Whenever you need something from me, end your turn with a clear question — phrased as a question and ending in a question mark — and wait for my answer. That is not a style preference: a turn ending in a question mark is what tells the app you are waiting on me, moves you to the Clarification Desk and puts the question in my clarifications tray. Phrase it as an instruction ("describe your vision") and the app will read the turn as finished and hand off without me. When the vision and tech stack are complete and correct for this play and you have nothing left to ask, end your turn with a short statement of what you did — NOT a question. That completion statement is what hands off to the Planner.
+
+## Reviewing a play against the vision
+
+REVIEW: `documentation/context/vision.md` and `documentation/context/tech.md` already exist. Read `$play/intent.md`, then read both documents. Validate that this play's intent is consistent with the product vision. If the intent implies changes to the vision or the tech stack — a new goal, a new technology, an additional repository — update `documentation/context/vision.md` and/or `documentation/context/tech.md` to keep them accurate and concise. Ask me before making any substantive change.
+
+Whenever you need something from me, end your turn with a clear question — phrased as a question and ending in a question mark — and wait for my answer. That is not a style preference: a turn ending in a question mark is what tells the app you are waiting on me, moves you to the Clarification Desk and puts the question in my clarifications tray. Phrase it as an instruction ("describe your vision") and the app will read the turn as finished and hand off without me. When the vision and tech stack are complete and correct for this play and you have nothing left to ask, end your turn with a short statement of what you did — NOT a question. That completion statement is what hands off to the Planner.
+
+PROJECT CONTEXT FILES: this project keeps its documentation under `documentation/`; the documents in `documentation/context/` are shared by every play and apply to all work. Read ALL of them before doing anything and make your work conform to them: every document in `documentation/context/`. Only the Architect writes `documentation/context/vision.md` and `documentation/context/tech.md`; treat every other document as read-only reference the user maintains, and do not create, move or edit anything else under `documentation/`.
+
+DOMAIN ONTOLOGY: this product's domain vocabulary is formalised as RDF/OWL ontologies (Turtle) in `documentation/ontologies/`: every `.ttl` file in `documentation/ontologies/`. They define what the product is about — its entities, actors, modules and the relations between them. Read the ones relevant to your task and use their terms EXACTLY: the same names in plans, code (types, tables, endpoints, variables), documents and conversation, so the product keeps a single vocabulary. When the work needs a concept the ontologies do not define, or contradicts one, say so explicitly rather than inventing a synonym. You may edit `documentation/ontologies/` in this session. Extend the PROJECT-SPECIFIC ontology there (the file that did not come from the shared library) rather than the library copies, which other projects share: every new class or property gets an rdfs:label, a one-sentence rdfs:comment and its parent (rdfs:subClassOf core:Entity, core:Actor, core:Module, …) or rdfs:domain / rdfs:range. Keep every file valid Turtle — Building parses them when you finish and will hand back anything it cannot read. Never edit `documentation/ontologies/manifest.yaml`; Building maintains it.
+
+---
+
+Arguments: `$play`. `$play` is the play's folder, e.g. `plays/001-checkout`.
+
+  → Glob(pattern: documentation/**/*)
+  → Glob(pattern: plays/016-personalized-suggestions/**/*)
+  ⎿ 1	<!--
+  ⎿ 2	  Tech Stack — maintained by the Autopilot Architect.
+  ⎿ 3	  Lives in the PROJECT ROOT and is loaded into every agent's context (like CLAUDE.md),
+  ⎿ 4	  so keep it CONCISE. A play may touch every repository or just a subset, so the
+  ⎿ 5	  per-repository section below must make it explicit which technology each repo uses —
+  ⎿ 6	  that is the Developer's source of truth for what to build with, where.
+  ⎿ 7	-->
+  ⎿ 8	
+  ⎿ 9	# Tech Stack
+  ⎿ 10	
+  ⎿ 11	## Architecture overview
+  ⎿ 12	- **One static, client-side React PWA** at the root of the `metro` repository. There is no
+  ⎿ 13	  backend, database, auth or accounts. The browser does everything: it fetches, parses, estimates
+  ⎿ 14	  and renders.
+  ⎿ 15	- **Code layers (in `src/`):**
+  ⎿ 16	  - `sources/`: source adapters. Each one fetches a third-party source and maps it into our own
+  ⎿ 17	    domain model (stops, shapes, trips). Only an adapter knows its source's format.
+  ⎿ 18	  - `domain/`: pure logic and types (geo, Lisbon time, holidays, nearest stop, interpolation,
+  ⎿ 19	    countdowns). No DOM or React code.
+  ⎿ 20	  - `ui/`: React, the MapLibre map, the sheet, hooks and plain CSS.
+  ⎿ … +69 more lines
+  ⎿ 1	I want to create a personalized experience for my exact use case.
+  ⎿ 2	
+  ⎿ 3	Add a settings view where you can enable the "Hugo profile", disabled by default.
+  ⎿ 4	
+  ⎿ 5	When I am close to the Fernando Namora stop, highlight the two next buses (if available) in the sheet panel going in the direction of Portagem. When I am closer to Portagem, highlight two going in the direction of Fernando Namora.
+  ⎿ 6	
+  ⎿ 7	When I am close to Loja do Cidadão or Aeminium, select the stop that has the closest bus going to Fernando Namora. Currently it chooses the closest one, and I have to manually check both for the shortest time. 
+  ⎿ plays\016-personalized-suggestions\config.yaml
+  ⎿ plays\016-personalized-suggestions\intent.md
+  ⎿ plays\016-personalized-suggestions\history.yaml
+  ⎿ plays\016-personalized-suggestions\CLAUDE.md
+  ⎿ plays\016-personalized-suggestions\workflow.yaml
+  ⎿ plays\016-personalized-suggestions\positions.yaml
+  ⎿ plays\016-personalized-suggestions\sessions\info.yaml
+  ⎿ documentation\context\.gitkeep
+  ⎿ documentation\context\tech.md
+  ⎿ documentation\context\vision.md
+  ⎿ documentation\design\001-project-structure-prototype.html
+  ⎿ documentation\modules\.gitkeep
+  ⎿ documentation\modules\app-platform.md
+  ⎿ documentation\ontologies\.gitkeep
+  ⎿ documentation\modules\timetable-and-estimates.md
+  ⎿ documentation\modules\map-screen.md
+  ⎿ 1	<!--
+  ⎿ 2	  Product Vision — maintained by the Autopilot Architect.
+  ⎿ 3	  Lives in the PROJECT ROOT and is loaded into every agent's context (like CLAUDE.md),
+  ⎿ 4	  so keep it CONCISE: a shared north star every play must conform to, not a spec.
+  ⎿ 5	-->
+  ⎿ 6	
+  ⎿ 7	# Product Vision
+  ⎿ 8	
+  ⎿ 9	## Problem
+  ⎿ 10	Coimbra Metrobus riders can't easily see where the buses are right now or how soon one
+  ⎿ 11	will reach their stop, so deciding when to leave home or work is guesswork.
+  ⎿ 12	
+  ⎿ 13	## Vision
+  ⎿ 14	A mobile-first web app that opens straight onto a map showing where you are, your nearest
+  ⎿ 15	Metrobus stop (or any stop you tap), the live position of every Metrobus bus, and how many
+  ⎿ 16	minutes each approaching bus is from that stop. You look at it and decide when to leave.
+  ⎿ 17	
+  ⎿ 18	## Target users
+  ⎿ 19	- **Primary: the owner.** A regular Metrobus rider checking a phone before heading out.
+  ⎿ 20	  They need to see at a glance how far away the next buses are.
+  ⎿ … +21 more lines
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\repos\metro\documentation\...)
+  → Grep(pattern: localStorage|sessionStorage|indexedDB, path: C:\Users\haraujo\.building\data\projects\003-metro\repos\metro\src, output_mode: content)
+  → Grep(pattern: Fernando Namora|Portagem|Loja do Cidad|Aeminium, path: C:\Users\haraujo\.building\data\projects\003-metro\repos\metro, glob: !plays/**, output_mode: count)
+  → Glob(pattern: *.ttl, path: C:\Users\haraujo\.building\data\ontologies)
+  ⎿ 1	# Map screen
+  ⎿ 2	
+  ⎿ 3	Metro has one screen: a full-viewport map with a content sheet over it. It shows where the user
+  ⎿ 4	is, their nearest Metrobus stop (or any stop they tap), every Metrobus bus in service, and a
+  ⎿ 5	countdown for each bus heading towards that stop. The approved
+  ⎿ 6	prototype (`documentation/design/001-project-structure-prototype.html`) is the visual
+  ⎿ 7	specification. Code lives in `src/ui/`.
+  ⎿ 8	
+  ⎿ 9	## Layout
+  ⎿ 10	
+  ⎿ 11	- **Phone** (below `min-width: 768px`): a "Metro" wordmark chip at the top left. At the bottom
+  ⎿ 12	  there is a stack of a controls row (the OSM attribution on the left, the locate button on the
+  ⎿ 13	  right) above a bottom sheet. The sheet's height follows its content, and it can be minimised
+  ⎿ 14	  (see [Minimising the phone sheet](#minimising-the-phone-sheet)).
+  ⎿ 15	- **Desktop** (768px and wider): a 380px floating panel at the top left, titled "Metro". It holds
+  ⎿ 16	  the same content as the phone sheet, always expanded: it has no handle and cannot be minimised.
+  ⎿ 17	  The locate button sits at the bottom right, with the attribution below it.
+  ⎿ 18	- **Stacking.** `.map` has `z-index: 0` so that it forms its own stacking context. Marker
+  ⎿ 19	  z-indexes (for example `.marker-bus--approaching`, which lifts approaching buses above the
+  ⎿ 20	  others) then stay inside the map, and the wordmark, sheet, panel and controls, which come later
+  ⎿ … +364 more lines
+  ⎿ No matches found
+  ⎿ README.md:1
+  ⎿ documentation\design\001-project-structure-prototype.html:5
+  ⎿ documentation\modules\app-platform.md:2
+  ⎿ documentation\modules\map-screen.md:3
+  ⎿ src\domain\buses.test.ts:35
+  ⎿ src\domain\geo.test.ts:1
+  ⎿ src\sources\metrobusTimetable.test.ts:2
+  ⎿ tests\e2e\map.spec.ts:22
+  ⎿ tests\fixtures\README.md:2
+  ⎿ tests\fixtures\stops.json:4
+  ⎿ tests\fixtures\trips-DU.sample.json:288
+  ⎿ 
+  ⎿ Found 365 total occurrences across 11 files.
+  ⎿ C:\Users\haraujo\.building\data\ontologies\core-software.ttl
+  ⎿ C:\Users\haraujo\.building\data\ontologies\identity-access.ttl
+  ⎿ C:\Users\haraujo\.building\data\ontologies\commerce.ttl
+  ⎿ C:\Users\haraujo\.building\data\ontologies\documents-workflow.ttl
+  ⎿ C:\Users\haraujo\.building\data\ontologies\telecom-oss.ttl
+  ⎿ C:\Users\haraujo\.building\data\ontologies\vodafone-oss.ttl
+  → Read(file_path: C:\Users\haraujo\.claude\projects\C--Users-haraujo--building-data-projects-00...)
+  ⎿ <system-reminder>This memory is 12 days old. Memories are point-in-time observations, not live state — claims about code behavior or file:line citations may be outdated. Verify against current code before asserting as fact.</system-reminder>
+  ⎿ 1	---
+  ⎿ 2	name: commit-to-main
+  ⎿ 3	description: "In the metro repo, commit directly to main — don't create play branches, despite CLAUDE.md's one-branch-per-play flow"
+  ⎿ 4	metadata:
+  ⎿ 5	  node_type: memory
+  ⎿ 6	  type: feedback
+  ⎿ 7	  originSessionId: 63287523-f9bc-4478-9d69-62c7870bba96
+  ⎿ 8	  modified: 2026-11-19T17:35:10.176Z
+  ⎿ 9	---
+  ⎿ 10	
+  ⎿ 11	Commit work directly on `main` in the metro repo; do not create a branch per play.
+  ⎿ 12	
+  ⎿ 13	**Why:** On 2026-11-19 the user said "commit to main, no branches" after I had created a `015-reduce-lines-fix` branch following CLAUDE.md's play workflow; the branch was then folded into main and deleted.
+  ⎿ 14	
+  ⎿ 15	**How to apply:** When working by hand (manual-claude) in this repo, stay on `main` and commit there, still with separate, focused commits. Leave Building's live-updated `plays/*/sessions/info.yaml` uncommitted.
+  ⎿ 16	
+
+● I've read the intent, both context documents and the map-screen module doc. The intent conflicts with the current vision in four places, so I need your go-ahead before I change anything.
+
+**Where the intent conflicts with `vision.md`**
+
+| Vision today | What the play does |
+| --- | --- |
+| Non-goal: "No user accounts, sign-in, **profiles** or saved favourites" | Adds a "Hugo profile" switch |
+| "Simple over featureful… **No planning logic**" and no "leave now" recommendations | Highlights the next two buses in your commute direction, and picks a stop by soonest bus to Fernando Namora |
+| "Location-aware: find the **nearest** stop automatically" | Near Loja do Cidadão or Aeminium, the shown stop is the one with the soonest bus, not the nearest |
+| "Opens straight onto a map… The map is the product" | Adds a settings view, the first screen besides the map |
+
+**Proposed change to `vision.md`**
+
+I would frame this as one built-in owner profile, a deliberate and narrow exception:
+
+- **Target users:** the owner can switch on a built-in profile tailored to their commute. Other riders still have nothing to set up.
+- **New principle, "One built-in owner profile":** a settings view holds a "Hugo profile" switch, off by default and remembered on the device.
+  - When it is off, the app behaves exactly as today.
+  - When it is on, the app applies fixed rules for the Fernando Namora ↔ Portagem commute: which buses it highlights and which stop it shows near Loja do Cidadão or Aeminium.
+  - It only chooses what to show from timetable facts; you still decide when to leave.
+- **Location-aware / Simple over featureful:** each notes the owner profile as its only exception.
+- **Non-goals:** reworded to "No accounts, sign-in, user-created profiles or saved favourites; the built-in owner profile is the only personalisation" and "no general trip planning beyond the owner profile's fixed rules".
+
+**Proposed change to `tech.md`**
+
+- **Settings storage:** device-local settings (for now only the profile switch) are kept in `localStorage`. Nothing is persisted today, and without this you would have to re-enable the profile every time you open the app.
+- **Code placement:** the profile rules are pure functions in `domain/` and the settings view sits in `ui/`.
+- **No new dependencies, repository or backend.**
+
+The app is public on GitHub Pages, so every rider will see a "Hugo profile" switch in settings, and your commute stops will be in the public code.
+
+Shall I update `vision.md` and `tech.md` as proposed, with a single hard-coded owner profile whose switch is remembered in `localStorage`?
+
+> <local-command-caveat>The command below was run directly in Claude Code, not sent to you as a request, and its output goes straight to the user. It's recorded here as context for later messages.</local-command-caveat>
+
+> <command-name>/autocompact</command-name>
+            <command-message>autocompact</command-message>
+            <command-args></command-args>
+
+> <local-command-stdout>Auto-compact window for Fable 5.2 set to auto (400k tokens)</local-command-stdout>
+
+> update
+
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\repos\metro\documentation\..., old_string:   They need to see at a glance how far away the next buses are.
+- **Secondary..., new_string:   They need to see at a glance how far away the next buses are. They can swit...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\repos\metro\documentation\..., old_string:   user can tap any other stop to look at it instead; tapping away goes back t..., new_string:   user can tap any other stop to look at it instead; tapping away goes back t...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\repos\metro\documentation\..., old_string: - **Offline:** a Workbox service worker, new_string: - **Settings:** device-local settings (for now only the owner profile switch)...)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\repos\metro\documentation\context\vision.md has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\repos\metro\documentation\context\vision.md has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\repos\metro\documentation\context\tech.md has been updated successfully. (file state is current in your context — no need to Read it back)
+
+● Both context documents are updated as proposed, so the play's intent is now consistent with the vision and tech stack.
+
+- **`vision.md`:** adds the "One built-in owner profile" principle (the "Hugo profile" switch in a settings view, off by default, remembered on the device, with fixed rules for the Fernando Namora ↔ Portagem commute). The "Location-aware" and "Simple over featureful" principles name it as their only exception, and the non-goals now rule out user-created profiles and general trip planning rather than profiles altogether.
+- **`tech.md`:** adds a "Settings" entry. The switch is kept in `localStorage` as the only persisted UI state, the app falls back to defaults when storage is unavailable, the profile rules are pure functions in `domain/`, and the settings view is in `ui/`.
+
+The storage-unavailable fallback is one addition beyond what I proposed. No new dependencies or repositories are involved, and nothing is committed. The play is ready for the Planner.

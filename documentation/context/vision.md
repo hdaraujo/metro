@@ -17,7 +17,8 @@ minutes each approaching bus is from that stop. You look at it and decide when t
 
 ## Target users
 - **Primary: the owner.** A regular Metrobus rider checking a phone before heading out.
-  They need to see at a glance how far away the next buses are.
+  They need to see at a glance how far away the next buses are. They can switch on a built-in
+  profile tailored to their own commute.
 - **Secondary: any Metrobus rider** with the same need. They use it anonymously, with
   nothing to set up.
 
@@ -30,11 +31,21 @@ minutes each approaching bus is from that stop. You look at it and decide when t
   Estimated or stale data is never shown as live.
 - **Location-aware.** Use the device's location to find the nearest stop automatically. The
   user can tap any other stop to look at it instead; tapping away goes back to the nearest one.
+  The owner profile is the only exception to "nearest".
 - **Mobile first.** Designed for a phone screen and one-handed use. Desktop is secondary.
-- **Simple over featureful.** Show information and let the user decide. No planning logic.
+- **Simple over featureful.** Show information and let the user decide. No planning logic, apart
+  from the owner profile's fixed rules.
+- **One built-in owner profile.** A settings view holds a "Hugo profile" switch, off by default
+  and remembered on the device. Off, the app behaves the same for everyone. On, it applies fixed
+  rules for the owner's Fernando Namora ↔ Portagem commute: which approaching buses it highlights,
+  and which stop it shows near Loja do Cidadão or Aeminium (the one with the soonest bus to
+  Fernando Namora, not the nearest). It only chooses what to show from the same timetable facts;
+  the user still decides when to leave.
 
 ## Non-goals
 - No other transport: Metrobus only (no SMTUC, trains or other operators).
-- No user accounts, sign-in, profiles or saved favourites.
-- No trip or route planning, no walking-time calculation, no "leave now" recommendations.
+- No user accounts, sign-in, user-created profiles or saved favourites. The built-in owner
+  profile is the only personalisation.
+- No general trip or route planning beyond the owner profile's fixed rules, no walking-time
+  calculation, no "leave now" recommendations.
 - No push notifications or alerts.

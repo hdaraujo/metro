@@ -1,0 +1,64 @@
+sessions:
+  - id: 1027ab55c85047679fb5438169df56a5
+    state: finished
+    seq: 1
+    datetime: '2026-12-02T10:55:06.409Z'
+    team: Autopilot
+    agent: Alice
+    logs:
+      pty: 001-alice.pty
+      txt: 001-alice.txt
+    cols: 180
+    rows: 50
+    checkout: primary
+    generic:
+      waiting: false
+      question: null
+      waiting_since: '2026-12-02T10:56:31.891Z'
+    usage:
+      claude-fable-5-2:
+        input: 50
+        output: 18789
+        cache_read: 1160469
+        cache_write_5m: 0
+        cache_write_1h: 216436
+  - id: 9313eee56a4e4676a38d224730c22562
+    state: finished
+    seq: 2
+    datetime: '2026-12-02T10:58:45.576Z'
+    team: Autopilot
+    agent: Paula
+    logs:
+      pty: 002-paula.pty
+      txt: 002-paula.txt
+    cols: 180
+    rows: 50
+    checkout: primary
+    generic:
+      waiting: false
+      question: null
+      waiting_since: '2026-12-02T10:59:12.833Z'
+    usage:
+      claude-fable-5-2:
+        input: 16
+        output: 2420
+        cache_read: 362492
+        cache_write_5m: 0
+        cache_write_1h: 88859
+  - id: 9504444e35bb4db99d53eb9cf08af25a
+    state: finished
+    seq: 3
+    datetime: '2026-12-02T11:00:20.773Z'
+    team: Autopilot
+    agent: Paula
+    logs:
+      pty: 003-paula.pty
+      txt: 003-paula.txt
+    cols: 180
+    rows: 50
+    checkout: primary
+    generic:
+      waiting: false
+      question: null
+      waiting_since: '2026-12-02T11:04:35.926Z'
+next_seq: 4

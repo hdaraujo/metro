@@ -42,6 +42,10 @@
   feed will take priority once available, and estimates stay as the fallback. Every position and
   ETA carries `source` (`scheduled` | `live`) and a timestamp, and the UI always shows which one it
   is.
+- **Settings:** device-local settings (for now only the owner profile switch) are kept in
+  `localStorage` and are the only persisted UI state. The app must work when storage is
+  unavailable, falling back to the defaults. The owner profile's rules are pure functions in
+  `domain/`; the settings view is in `ui/`.
 - **Offline:** a Workbox service worker (`vite-plugin-pwa`) caches the app shell, the timetable
   (StaleWhileRevalidate) and the OSM tiles (CacheFirst), so the app opens and estimates with no
   network.

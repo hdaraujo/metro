@@ -1,0 +1,37 @@
+events:
+  - kind: transition
+    at: '2026-12-02T10:55:06.283Z'
+    from: ideation
+    to: working
+  - kind: decision
+    at: '2026-12-02T10:58:21.934Z'
+    question: I've read the intent, both context documents and the map-screen module doc. The intent conflicts with the current vision in four places, so I need your go-ahead before I change anything. **Where the …
+    agent: Alice
+    resolution: answered
+    session_id: 1027ab55c85047679fb5438169df56a5
+  - kind: document
+    at: '2026-12-02T10:58:45.074Z'
+    folder: context
+    name: tech.md
+    agent: Alice
+    action: updated
+    base: 2eb4b1039ce7d926fbbb127cef3e64cecfee7c25
+  - kind: document
+    at: '2026-12-02T10:58:45.076Z'
+    folder: context
+    name: vision.md
+    agent: Alice
+    action: updated
+    base: 2eb4b1039ce7d926fbbb127cef3e64cecfee7c25
+  - kind: decision
+    at: '2026-12-02T11:00:15.168Z'
+    question: 'This play does introduce a new user-facing surface: there is no settings view anywhere in the app today (`src/ui/` has only the map, the sheet and the map chrome), and the intent asks for one. The hi…'
+    agent: Paula
+    resolution: answered
+    session_id: 9313eee56a4e4676a38d224730c22562
+  - kind: decision
+    at: '2026-12-02T11:20:47.383Z'
+    question: Is asking for a clarification
+    agent: Paula
+    resolution: answered
+    session_id: 9504444e35bb4db99d53eb9cf08af25a
