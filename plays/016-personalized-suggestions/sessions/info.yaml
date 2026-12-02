@@ -61,4 +61,92 @@ sessions:
       waiting: false
       question: null
       waiting_since: '2026-12-02T11:04:35.926Z'
-next_seq: 4
+  - id: a44d7e4fb08d4b14ac5ca1e6f4383737
+    state: finished
+    seq: 4
+    datetime: '2026-12-02T11:24:04.536Z'
+    team: Autopilot
+    agent: Dave
+    logs:
+      pty: 004-dave.pty
+      txt: 004-dave.txt
+    cols: 180
+    rows: 50
+    checkout: worktree
+    generic:
+      waiting: false
+      question: null
+    usage:
+      claude-fable-5-2:
+        input: 16
+        output: 2933
+        cache_read: 357647
+        cache_write_5m: 0
+        cache_write_1h: 106704
+  - id: 67c0470b15764087b4dbd699277f3e4c
+    state: finished
+    seq: 5
+    datetime: '2026-12-02T11:24:39.746Z'
+    team: Autopilot
+    agent: Gui
+    logs:
+      pty: 005-gui.pty
+      txt: 005-gui.txt
+    cols: 180
+    rows: 50
+    checkout: worktree
+    generic:
+      waiting: false
+      question: null
+    usage:
+      claude-fable-5-2:
+        input: 198
+        output: 226629
+        cache_read: 12604967
+        cache_write_5m: 0
+        cache_write_1h: 943929
+  - id: 53b34136fb854976903143f50c9143b1
+    state: finished
+    seq: 6
+    datetime: '2026-12-02T11:39:16.107Z'
+    team: Autopilot
+    agent: Dave
+    logs:
+      pty: 006-dave.pty
+      txt: 006-dave.txt
+    cols: 180
+    rows: 50
+    checkout: worktree
+    generic:
+      waiting: false
+      question: null
+    usage:
+      claude-fable-5-2:
+        input: 52
+        output: 13348
+        cache_read: 1676468
+        cache_write_5m: 0
+        cache_write_1h: 217859
+  - id: 80abb243edd34bf1b43c11c0412175e5
+    state: finished
+    seq: 7
+    datetime: '2026-12-02T11:42:10.529Z'
+    team: Autopilot
+    agent: Paula
+    logs:
+      pty: 007-paula.pty
+      txt: 007-paula.txt
+    cols: 180
+    rows: 50
+    checkout: worktree
+    generic:
+      waiting: false
+      question: null
+    usage:
+      claude-fable-5-2:
+        input: 74
+        output: 196191
+        cache_read: 3254327
+        cache_write_5m: 0
+        cache_write_1h: 597604
+next_seq: 8

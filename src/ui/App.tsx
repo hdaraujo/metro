@@ -10,23 +10,27 @@ import { directionsAtStop, nextDirectionFilter, type DirectionFilter } from '../
 import { haversineMeters } from '../domain/geo';
 import { lisbonClock } from '../domain/lisbonTime';
 import { nearestStop } from '../domain/nearestStop';
+import { commuteDestination, ownerPreferredStop, ownerStops } from '../domain/ownerProfile';
 import { measureShape } from '../domain/shape';
 import type { LatLng, Stop } from '../domain/types';
 import { Attribution } from './chrome/Attribution';
 import { LocateButton } from './chrome/LocateButton';
+import { SettingsButton } from './chrome/SettingsButton';
 import { Wordmark } from './chrome/Wordmark';
 import { useGeolocation } from './hooks/useGeolocation';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useNetwork } from './hooks/useNetwork';
 import { useNow } from './hooks/useNow';
+import { useSettings } from './hooks/useSettings';
 import { useTimetable } from './hooks/useTimetable';
 import { MapView, type MapHandle } from './map/MapView';
-import type { StopKind } from './map/markers';
+import { STOP_KIND_LABELS, type StopKind } from './map/markers';
 import { DataErrorContent } from './sheet/DataErrorContent';
 import { LocatingContent } from './sheet/LocatingContent';
 import { LocationOffContent } from './sheet/LocationOffContent';
 import { NearestStopContent } from './sheet/NearestStopContent';
 import { Sheet } from './sheet/Sheet';
+import { SettingsView } from './settings/SettingsView';
 
 const DESKTOP_QUERY = '(min-width: 768px)';
 const DESKTOP_PANEL_WIDTH = 380;
@@ -39,6 +43,9 @@ export function App() {
   const { network, error: networkError, retry: retryNetwork } = useNetwork();
   const now = useNow(1000);
   const { tripsByDayType, loading: tripsLoading } = useTimetable(network, now);
+  const { settings, update: updateSettings, saved: settingsSaved } = useSettings();
+  // Not persisted: the app always opens on the map.
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const stopsById = useMemo(() => new Map(network?.stops.map((s) => [s.id, s])), [network]);
   const shapesById = useMemo(
@@ -51,18 +58,57 @@ export function App() {
     () => (network && position ? nearestStop(network.stops, position) : null),
     [network, position],
   );
-  const nearestId = nearest?.stop.id ?? null;
+
+  // ---------- Owner profile ----------
+  // The commute's stops while the profile is on; null turns every profile rule off. The rules also
+  // need a known location, so without one the app behaves as with the profile off.
+  const owner = useMemo(
+    () => (settings.ownerProfile && network ? ownerStops(network.stops) : null),
+    [settings.ownerProfile, network],
+  );
+  // Near Loja do Cidadão or Aeminium, the one with the soonest bus to Fernando Namora; otherwise
+  // the nearest stop itself.
+  const preferred = useMemo(
+    () =>
+      owner && nearest
+        ? ownerPreferredStop({
+            nearest: nearest.stop,
+            owner,
+            clock: lisbonClock(now),
+            tripsByDayType,
+            now,
+          })
+        : null,
+    [owner, nearest, now, tripsByDayType],
+  );
+  // The stop shown when none is selected: the nearest one, unless the profile chose another.
+  const defaultStop = useMemo((): {
+    stop: Stop;
+    distanceMeters: number;
+    kind: 'nearest' | 'profile';
+  } | null => {
+    if (!nearest) return null;
+    if (position && preferred && preferred.id !== nearest.stop.id) {
+      return {
+        stop: preferred,
+        distanceMeters: haversineMeters(position, preferred.coords),
+        kind: 'profile',
+      };
+    }
+    return { ...nearest, kind: 'nearest' };
+  }, [nearest, preferred, position]);
+  const defaultStopId = defaultStop?.stop.id ?? null;
 
   // ---------- Selected stop ----------
   // A stop the user tapped on the map, held by id so that a network refresh cannot leave it stale.
-  // Not persisted, like `sheetCollapsed`. The nearest stop is never shown as "selected".
+  // Not persisted, like `sheetCollapsed`. The default stop is never shown as "selected".
   const [selectedStopId, setSelectedStopId] = useState<string | null>(null);
   const selected: Stop | null =
-    selectedStopId !== null && selectedStopId !== nearestId
+    selectedStopId !== null && selectedStopId !== defaultStopId
       ? (stopsById.get(selectedStopId) ?? null)
       : null;
   // The stop that the sheet, the stop marker, the countdowns and the smart zoom all follow.
-  const stop = selected ?? nearest?.stop ?? null;
+  const stop = selected ?? defaultStop?.stop ?? null;
 
   // Every bus in service, re-estimated on every tick of `now` without any network call. With no
   // stop shown (no location and nothing selected), the buses are shown without countdowns.
@@ -86,9 +132,28 @@ export function App() {
     () => (stop ? upcomingArrivals({ stop, clock: lisbonClock(now), tripsByDayType, now }) : []),
     [stop, now, tripsByDayType],
   );
+  // Owner profile: the end of the commute the user is heading to, and the buses at the shown stop
+  // that go on to it. The sheet highlights the next of them; the map is not changed.
+  const destination = useMemo(
+    () => (owner && position ? commuteDestination(position, owner) : null),
+    [owner, position],
+  );
+  const commuteArrivals = useMemo(
+    () =>
+      stop && destination
+        ? upcomingArrivals({
+            stop,
+            clock: lisbonClock(now),
+            tripsByDayType,
+            now,
+            onwardStopId: destination.id,
+          })
+        : [],
+    [stop, destination, now, tripsByDayType],
+  );
 
   // ---------- Direction filter (the sheet's list only; the map always shows every bus) ----------
-  // Keyed on the stop's id, since `nearest` is a new object on every position update.
+  // Keyed on the stop's id, since `defaultStop` is a new object on every position update.
   const stopId = stop?.id ?? null;
   const directions = useMemo(
     () => (stopId ? directionsAtStop(stopId, [...tripsByDayType.values()].flat()) : []),
@@ -117,8 +182,8 @@ export function App() {
     if (selected) {
       // The selected view leaves the user out, as if they were standing at the stop.
       points = [selected.coords, ...busPoints];
-    } else if (position && nearest) {
-      points = [position, nearest.stop.coords, ...busPoints];
+    } else if (position && defaultStop) {
+      points = [position, defaultStop.stop.coords, ...busPoints];
     } else {
       return;
     }
@@ -126,7 +191,7 @@ export function App() {
       ? { top: 64, right: 96, bottom: 64, left: 24 + DESKTOP_PANEL_WIDTH + 48 }
       : { top: 72, left: 40, right: 80, bottom: (sheetRef.current?.offsetHeight ?? 0) + 48 };
     mapRef.current?.fitTo(points, padding);
-  }, [selected, position, nearest, framedBuses, desktop]);
+  }, [selected, position, defaultStop, framedBuses, desktop]);
 
   // Framing is requested rather than called, so that it runs in the render that already has the
   // new stop's buses.
@@ -167,18 +232,19 @@ export function App() {
   const selectStop = useCallback(
     (id: string | null) => {
       if (id !== null) {
-        // The nearest stop goes back to the default view. Any other stop is framed, again if it
-        // was already selected, since the map may have been panned since.
-        setSelectedStopId(id === nearestId ? null : id);
+        // The default stop goes back to the default view. Any other stop is framed, again if it
+        // was already selected, since the map may have been panned since. That includes the true
+        // nearest stop while the owner profile shows another one.
+        setSelectedStopId(id === defaultStopId ? null : id);
         requestFit();
         return;
       }
       if (selected === null) return;
       setSelectedStopId(null);
       // Without a location there is no default view, so the camera stays where it is.
-      if (nearestId !== null) requestFit();
+      if (defaultStopId !== null) requestFit();
     },
-    [nearestId, selected, requestFit],
+    [defaultStopId, selected, requestFit],
   );
 
   const recentre = useCallback(() => {
@@ -199,6 +265,7 @@ export function App() {
         distanceMeters={distanceMeters}
         lineColors={network.lineColors}
         arrivals={arrivals}
+        commuteArrivals={commuteArrivals}
         directions={directions}
         directionFilter={directionFilter}
         onCycleDirection={cycleDirection}
@@ -212,7 +279,7 @@ export function App() {
   let busy = false;
   let content: ReactNode;
   if (network && selected) {
-    label = 'Selected stop';
+    label = STOP_KIND_LABELS.selected;
     content = stopContent(
       'selected',
       selected,
@@ -228,13 +295,13 @@ export function App() {
   } else if (!network && networkError) {
     label = 'Stops unavailable';
     content = <DataErrorContent onRetry={retryNetwork} collapsed={collapsed} />;
-  } else if (!network || !nearest) {
+  } else if (!network || !defaultStop) {
     label = 'Finding your nearest stop';
     busy = true;
     content = <LocatingContent title="Finding your nearest stop…" collapsed={collapsed} />;
   } else {
-    label = 'Nearest stop';
-    content = stopContent('nearest', nearest.stop, nearest.distanceMeters);
+    label = STOP_KIND_LABELS[defaultStop.kind];
+    content = stopContent(defaultStop.kind, defaultStop.stop, defaultStop.distanceMeters);
   }
 
   const locate = (
@@ -246,6 +313,10 @@ export function App() {
     />
   );
 
+  const openSettings = useCallback(() => setSettingsOpen(true), []);
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
+  const settingsButton = <SettingsButton onOpen={openSettings} />;
+
   return (
     <div className="app" data-layout={desktop ? 'desktop' : 'phone'}>
       <MapView
@@ -253,7 +324,7 @@ export function App() {
         network={network}
         user={position}
         stop={stop}
-        stopKind={selected ? 'selected' : 'nearest'}
+        stopKind={selected ? 'selected' : (defaultStop?.kind ?? 'nearest')}
         buses={buses}
         stopName={stop?.name ?? null}
         lineColors={network?.lineColors ?? {}}
@@ -261,7 +332,7 @@ export function App() {
       />
       {desktop ? (
         <>
-          <Sheet ref={sheetRef} variant="panel" label={label} busy={busy}>
+          <Sheet ref={sheetRef} variant="panel" label={label} busy={busy} action={settingsButton}>
             {content}
           </Sheet>
           {locate}
@@ -270,6 +341,7 @@ export function App() {
       ) : (
         <>
           <Wordmark />
+          {settingsButton}
           <div className="bottom-stack">
             <div className="controls-row">
               <Attribution />
@@ -288,6 +360,13 @@ export function App() {
           </div>
         </>
       )}
+      <SettingsView
+        open={settingsOpen}
+        onClose={closeSettings}
+        settings={settings}
+        onChange={updateSettings}
+        saved={settingsSaved}
+      />
     </div>
   );
 }

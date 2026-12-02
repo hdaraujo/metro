@@ -8,13 +8,17 @@ specification. Code lives in `src/ui/`.
 
 ## Layout
 
-- **Phone** (below `min-width: 768px`): a "Metro" wordmark chip at the top left. At the bottom
+- **Phone** (below `min-width: 768px`): a "Metro" wordmark chip at the top left and the settings
+  button at the top right. At the bottom
   there is a stack of a controls row (the OSM attribution on the left, the locate button on the
   right) above a bottom sheet. The sheet's height follows its content, and it can be minimised
   (see [Minimising the phone sheet](#minimising-the-phone-sheet)).
-- **Desktop** (768px and wider): a 380px floating panel at the top left, titled "Metro". It holds
+- **Desktop** (768px and wider): a 380px floating panel at the top left, titled "Metro", with the
+  settings button at the right of its title. It holds
   the same content as the phone sheet, always expanded: it has no handle and cannot be minimised.
   The locate button sits at the bottom right, with the attribution below it.
+- The settings button opens the settings view, a modal dialog over this screen (see
+  `settings-and-owner-profile.md`).
 - **Stacking.** `.map` has `z-index: 0` so that it forms its own stacking context. Marker
   z-indexes (for example `.marker-bus--approaching`, which lifts approaching buses above the
   others) then stay inside the map, and the wordmark, sheet, panel and controls, which come later
@@ -28,17 +32,23 @@ specification. Code lives in `src/ui/`.
 
 At any moment the screen follows **one stop**, the *shown stop*. The sheet, the red stop marker,
 the bus countdowns and dimming, the direction filter and smart zoom all follow it. It is the stop
-the user tapped (the **selected stop**) if there is one, and otherwise the **nearest stop**
-(`nearestStop(network.stops, position)`, which exists only while located). In `App.tsx`:
+the user tapped (the **selected stop**) if there is one, and otherwise the **default stop**. The
+default stop is the **nearest stop** (`nearestStop(network.stops, position)`, which exists only
+while located), unless the owner profile is on and chose another stop in its place, the
+**profile stop** (see `settings-and-owner-profile.md`). In `App.tsx`:
 
+- `defaultStop` is `{ stop, distanceMeters, kind }`, with `kind` `'nearest'` or `'profile'`.
+  Everything below that speaks of the default stop uses it, not `nearest`. The one exception is
+  the automatic first framing, which waits for `nearest` (see [Smart zoom](#smart-zoom)).
 - `selectedStopId` holds the tapped stop by **id**, so a network refresh cannot leave a stale
   object behind. It is not persisted, just like `sheetCollapsed`.
-- `selected` is that stop looked up in `stopsById`. It is `null` when the id is the nearest
-  stop's id, so a selected stop that is (or becomes) the nearest one is shown as the nearest
-  stop, with its "Nearest stop" labels. It is also `null` when a refresh drops the stop, and the
-  app falls back to the nearest stop.
-- `stop = selected ?? nearest?.stop ?? null`. With no location and nothing selected, no stop is
-  shown.
+- `selected` is that stop looked up in `stopsById`. It is `null` when the id is the default
+  stop's id, so a selected stop that is (or becomes) the default one is shown as the default
+  stop, with its "Nearest stop" or "Profile stop" labels. The id is kept, so if the default stop
+  later moves elsewhere, that stop is shown as selected again. It is also `null` when a refresh
+  drops the stop, and the app falls back to the default stop.
+- `stop = selected ?? defaultStop?.stop ?? null`. With no location and nothing selected, no stop
+  is shown.
 
 ### Selecting a stop
 
@@ -54,8 +64,8 @@ the user tapped (the **selected stop**) if there is one, and otherwise the **nea
   selects that stop.
 - MapLibre fires no `click` after a drag, so panning never selects or deselects anything.
 - **Tapping a stop** selects it and frames the selected view. Tapping it again re-frames it,
-  which helps after panning. Tapping the *nearest* stop clears the selection and frames the
-  default view.
+  which helps after panning. Tapping the *default* stop clears the selection and frames the
+  default view. While a profile stop is shown, the true nearest stop is selected like any other.
 - **Tapping empty map** clears the selection and frames the default view. If nothing was
   selected, it does nothing at all. With no location there is no default view, so the camera
   stays where it is.
@@ -69,7 +79,7 @@ the user tapped (the **selected stop**) if there is one, and otherwise the **nea
 
 ## What the sheet shows
 
-The first matching rule decides the content. For the two stop states, the sheet region's
+The first matching rule decides the content. For the stop states, the sheet region's
 `aria-label` is given in brackets:
 
 | Condition | Content |
@@ -79,18 +89,21 @@ The first matching rule decides the content. For the two stop states, the sheet 
 | Geolocation unavailable (denied, not supported, or timed out before a first fix) | "Location is off", with a **Try again** button that restarts the watch |
 | Located, but the stops failed to load and no earlier data exists | "Couldn't load Metrobus stops", with **Try again** (not in the prototype) |
 | Located, and the stops are still loading | "Finding your nearest stop…" |
-| Located, and the stops are loaded | The nearest stop ("Nearest stop") |
+| Located, and the stops are loaded | The default stop ("Nearest stop", or "Profile stop" when the owner profile chose it) |
 
 Because a selection comes first, a selected stop replaces "Finding your location…" and "Location
 is off", and clearing it brings those states back.
 
-The **stop content** (`sheet/NearestStopContent.tsx`, used for both kinds, with `kind` set to
-`nearest` or `selected`) shows the eyebrow `// NEAREST STOP` or `// SELECTED STOP`, the stop name
+The **stop content** (`sheet/NearestStopContent.tsx`, used for every kind, with `kind` set to
+`nearest`, `selected` or `profile`) shows the eyebrow `// NEAREST STOP`, `// SELECTED STOP` or
+`// PROFILE STOP`, the stop name
 exactly as in the data (for example `República (desc)`), the distance ("180 m away" or "1.2 km
 away"), and a chip for each line that serves the stop. Each chip uses the line's colour from the
-data, with white or dark text chosen for contrast. The distance of a selected stop is measured
-from the user's position; with no position, the distance is not rendered at all, in the expanded
-and the minimised sheet alike. Everything else below is the same for both kinds.
+data, with white or dark text chosen for contrast. The distance of a selected or profile stop is
+measured from the user's position; with no position, the distance is not rendered at all, in the
+expanded and the minimised sheet alike. Everything else below is the same for every kind. The
+three names come from `STOP_KIND_LABELS` in `map/markers.ts`, shared by the sheet's region, the
+eyebrow and the stop marker.
 
 If any bus is heading to the stop, a **"Heading to this stop"** section follows
 (`sheet/ApproachingBuses.tsx`). Its buses are the stop's upcoming arrivals from the timetable
@@ -114,9 +127,12 @@ its trip at the stop is not.
   revisiting these widths. The destination is the column that gives way (ellipsis) on narrow
   screens.
 - At most **4** rows are shown (`MAX_ROWS`, on phone and desktop alike), to keep the sheet
-  compact. Nothing says how many more there are.
+  compact. Nothing says how many more there are. They are the first 4, except with the owner
+  profile on: the buses it highlights are always among the 4, displacing the latest of the
+  others (see `settings-and-owner-profile.md`).
 - A row is the exported `BusRow` component, which the minimised sheet reuses. Its optional
-  `badge` prop puts a Scheduled badge inside the row, for use where no header badge covers it.
+  `badge` prop puts a Scheduled badge inside the row, for use where no header badge covers it,
+  and its optional `highlighted` prop marks one of the owner profile's commute buses.
 
 If no bus is heading to the stop, the section is not shown, even if other buses are on the map.
 
@@ -147,7 +163,7 @@ under the section header, above the list (`sheet/DirectionButton.tsx`). Each pre
   stop changes (a new nearest stop, a selection, or clearing one), it falls back to `both`, and
   no effect is needed for that. The choice is not
   persisted, just like `sheetCollapsed`. `directions` is memoised on the stop **id**, because
-  `nearest` is a new object on every position update.
+  `defaultStop` is a new object on every position update.
 - **Not affected:** the map markers, their countdown tags and dimming, smart zoom and the locate
   reframe all keep using the unfiltered approaching buses in service.
 
@@ -183,7 +199,7 @@ state lives in `App.tsx` (`sheetCollapsed`), is not persisted, and is forced off
 
   | State | Minimised content |
   | --- | --- |
-  | Nearest or selected stop | The stop name and distance (if the location is known), one `BusRow` for the soonest approaching bus **in the chosen direction**, arrival time included, **with its own Scheduled badge** (the header that normally carries the badge is gone, and an estimate must always be labelled), and the stale line if it applies. If the direction filter leaves no bus while one approaches the other way, the row becomes "No buses in this direction right now." The eyebrow, the lines row, the "Heading to this stop" header and the direction button are dropped, but the chosen direction is kept when the sheet is expanded again. |
+  | Nearest, profile or selected stop | The stop name and distance (if the location is known), one `BusRow` for the soonest approaching bus **in the chosen direction** (with the owner profile on, the soonest *highlighted* bus if there is one), arrival time included, **with its own Scheduled badge** (the header that normally carries the badge is gone, and an estimate must always be labelled), and the stale line if it applies. If the direction filter leaves no bus while one approaches the other way, the row becomes "No buses in this direction right now." The eyebrow, the lines row, the "Heading to this stop" header and the direction button are dropped, but the chosen direction is kept when the sheet is expanded again. |
   | Locating, finding the nearest stop | The spinner and title row |
   | Location off, stops failed to load | The icon and title row, with no text and no **Try again** button. On phones, the locate button still retries geolocation. |
 
@@ -201,9 +217,10 @@ state lives in `App.tsx` (`sheetCollapsed`), is not persisted, and is forced off
   [Route lines](#route-lines)), and above it the `stops` layer, every stop as a small white
   circle. There are no map glyphs or sprites. The user dot, the stop marker (a red dot with a name
   pill) and the bus markers are DOM markers (`src/ui/map/markers.ts`).
-- There is a single **stop marker**, on the shown stop. It looks the same for both kinds; its
-  `aria-label` is `Nearest stop: {name}` or `Selected stop: {name}` (`StopKind`). While another
-  stop is selected, the nearest stop has no marker of its own. `MapView` memoises the stop
+- There is a single **stop marker**, on the shown stop. It looks the same for every kind; its
+  `aria-label` is `Nearest stop: {name}`, `Selected stop: {name}` or `Profile stop: {name}`
+  (`StopKind`). While another stop is selected, or a profile stop is shown, the nearest stop has
+  no marker of its own. `MapView` memoises the stop
   together with its kind, so a change of kind alone (the selected stop becoming the nearest one)
   still updates the label.
 - **Every bus in service has a marker**: every line, both directions, whether or not the bus is
@@ -319,7 +336,7 @@ pure function `bundleRoutes(shapes)` in `src/domain/routeBundles.ts`; `MapView` 
 
 The map is framed with `fitBounds` over one of two point sets:
 
-- **Default view** (nothing selected): the user, the nearest stop and the soonest approaching buses
+- **Default view** (nothing selected): the user, the default stop and the soonest approaching buses
   described below. It needs a location.
 - **Selected view**: the selected stop and its soonest approaching buses, **without the user**,
   even when their position is known. It is the framing the user would get standing at that stop,
@@ -343,7 +360,8 @@ bottom padding is the sheet's measured height.
   selects a stop while still being located keeps their camera when the location arrives.
 - After that, the map is reframed only when the user selects or clears a stop, or presses the
   locate button. Position updates move the markers but never move the camera, so the user's
-  panning is respected.
+  panning is respected. The same goes for the owner profile moving the default stop from one
+  stop to another.
 - **Framing is requested, not called.** A selection changes state, and the new stop's buses only
   exist in the next render. So the handlers bump a `fitRequest` counter and an effect runs `fit`
   once per request, in the render that already has the new buses. Calling `fit` directly from a

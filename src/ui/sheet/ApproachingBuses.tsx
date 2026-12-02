@@ -1,5 +1,6 @@
 import { formatCountdown, spokenCountdown } from '../../domain/countdown';
 import { formatLisbonHM } from '../../domain/lisbonTime';
+import { rowsWithHighlights } from '../../domain/ownerProfile';
 import type { LineId, StopArrival } from '../../domain/types';
 import { DirectionButton } from './DirectionButton';
 import { LineChip } from './LineChip';
@@ -16,14 +17,16 @@ interface BusRowProps {
   color: string;
   /** Show the Scheduled badge in the row, for when no header badge covers it. */
   badge?: boolean;
+  /** One of the owner profile's next buses towards the commute destination. */
+  highlighted?: boolean;
 }
 
 /** One approaching bus: its line, destination, arrival time and countdown. */
-export function BusRow({ bus, color, badge }: BusRowProps) {
+export function BusRow({ bus, color, badge, highlighted }: BusRowProps) {
   const seconds = bus.arrivalAtStopSeconds;
   const arrival = formatLisbonHM(new Date(bus.arrivalAt));
   return (
-    <li className="bus-list__row">
+    <li className={`bus-list__row${highlighted ? ' bus-list__row--highlighted' : ''}`}>
       <LineChip line={bus.line} color={color} />
       <span className="bus-list__destination">to {bus.destination}</span>
       {badge && <ScheduledBadge />}
@@ -34,6 +37,7 @@ export function BusRow({ bus, color, badge }: BusRowProps) {
         {formatCountdown(seconds)}
       </span>
       <span className="visually-hidden">
+        {highlighted && 'highlighted for your commute, '}
         arrives at {arrival}, {spokenCountdown(seconds)} away
       </span>
     </li>
@@ -44,13 +48,20 @@ interface ApproachingBusesProps {
   /** The buses heading to the stop in the chosen direction, soonest first. */
   buses: readonly StopArrival[];
   colorOf: (line: LineId) => string;
+  /** Trips the owner profile highlights; they are always among the rows. Empty when it is off. */
+  highlighted: ReadonlySet<string>;
   /** The direction filter's button, shown when the stop is served in both directions. */
   direction?: { label: string; onCycle: () => void };
 }
 
 /** The buses heading to the nearest stop, each with a countdown, all under one Scheduled badge. */
-export function ApproachingBuses({ buses, colorOf, direction }: ApproachingBusesProps) {
-  const shown = buses.slice(0, MAX_ROWS);
+export function ApproachingBuses({
+  buses,
+  colorOf,
+  highlighted,
+  direction,
+}: ApproachingBusesProps) {
+  const shown = rowsWithHighlights(buses, highlighted, MAX_ROWS);
   return (
     <section className="approaching" aria-labelledby="approaching-title">
       <div className="approaching__header">
@@ -65,7 +76,12 @@ export function ApproachingBuses({ buses, colorOf, direction }: ApproachingBuses
           {/* Off: the countdowns tick every second and must not flood the sheet's live region. */}
           <ul className="bus-list" aria-live="off">
             {shown.map((bus) => (
-              <BusRow key={bus.tripId} bus={bus} color={colorOf(bus.line)} />
+              <BusRow
+                key={bus.tripId}
+                bus={bus}
+                color={colorOf(bus.line)}
+                highlighted={highlighted.has(bus.tripId)}
+              />
             ))}
           </ul>
         </>

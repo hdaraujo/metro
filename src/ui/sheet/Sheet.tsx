@@ -13,6 +13,8 @@ interface SheetProps {
   collapsed?: boolean;
   /** Phone only: makes the handle a toggle and lets a swipe minimise (down) or restore (up). */
   onCollapsedChange?: (collapsed: boolean) => void;
+  /** Panel only: a control shown in the header, to the right of the title. */
+  action?: ReactNode;
   children: ReactNode;
 }
 
@@ -23,6 +25,7 @@ export function Sheet({
   busy,
   collapsed = false,
   onCollapsedChange,
+  action,
   children,
 }: SheetProps) {
   const collapsible = variant === 'phone' && onCollapsedChange !== undefined;
@@ -57,7 +60,10 @@ export function Sheet({
   if (variant === 'panel') {
     top = (
       <>
-        <div className="panel__title">Metro</div>
+        <div className="panel__header">
+          <div className="panel__title">Metro</div>
+          {action}
+        </div>
         <div className="rule" />
       </>
     );

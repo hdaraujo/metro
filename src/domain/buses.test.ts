@@ -294,6 +294,93 @@ describe('upcomingArrivals', () => {
     // 25:21:42 on the 23rd's timetable is 01:21:42 on the 24th in Lisbon, 00:21:42 UTC.
     expect(arrivals[0]?.arrivalAt).toBe('2026-09-24T00:21:42.000Z');
   });
+
+  describe('with `onwardStopId`', () => {
+    // Wednesday 23 September 2026, 10:44 in Lisbon (UTC+1).
+    const weekdayMorning = '2026-09-23T09:44:00Z';
+    const onwardAt = (stopName: string, onwardName: string, iso = weekdayMorning) => {
+      const now = new Date(iso);
+      return upcomingArrivals({
+        stop: stopNamed(stopName),
+        clock: lisbonClock(now),
+        tripsByDayType,
+        now,
+        onwardStopId: stopNamed(onwardName).id,
+      });
+    };
+
+    it('lists only the trips that go on to the stop: Portagem to Fernando Namora', () => {
+      const onward = onwardAt('Portagem', 'Fernando Namora');
+      expect(onward.slice(0, 3).map((a) => a.tripId)).toEqual([
+        'u1-DU-0-852',
+        'u1-DU-0-585',
+        'u1-DU-0-967',
+      ]);
+      expect(onward[0]?.arrivalAtStopSeconds).toBe(3 * 60 + 4); // 10:47:04
+      // The buses to Coimbra B call at Portagem too, but they have already left Fernando Namora.
+      expect(onward.map((a) => a.tripId)).not.toContain('u1-DU-1-823');
+      expect(onward.every((a) => a.destination !== 'Coimbra B')).toBe(true);
+    });
+
+    it('lists only the trips that go on to the stop: Fernando Namora to Portagem', () => {
+      const onward = onwardAt('Fernando Namora', 'Portagem');
+      expect(onward.slice(0, 2).map((a) => a.tripId)).toEqual(['u1-DU-1-539', 'u1-DU-1-541']);
+      expect(onward.every((a) => a.destination === 'Coimbra B')).toBe(true);
+    });
+
+    it('keeps the order and the fields of the unfiltered list', () => {
+      const all = arrivalsAt('Portagem', weekdayMorning);
+      const onward = onwardAt('Portagem', 'Fernando Namora');
+      expect(onward.length).toBeGreaterThan(0);
+      expect(onward.length).toBeLessThan(all.length);
+      const ids = new Set(onward.map((a) => a.tripId));
+      expect(onward).toEqual(all.filter((a) => ids.has(a.tripId)));
+    });
+
+    it('lists nothing when the onward stop is the stop itself', () => {
+      expect(onwardAt('Portagem', 'Portagem')).toEqual([]);
+    });
+
+    it("counts an onward call at the trip's last stop", () => {
+      // u1-DU-1-823 ends its trip at Coimbra B: a rider boarding at Portagem can alight there.
+      expect(onwardAt('Portagem', 'Coimbra B').map((a) => a.tripId)).toContain('u1-DU-1-823');
+    });
+
+    it('decides from the stop sequence, not from the direction code', () => {
+      const flipped = new Map<DayType, Trip[]>([
+        [
+          'DU',
+          weekdayTrips.map((trip) => ({
+            ...trip,
+            direction: trip.direction === 'outbound' ? 'inbound' : 'outbound',
+          })),
+        ],
+      ]);
+      const now = new Date(weekdayMorning);
+      const onward = upcomingArrivals({
+        stop: stopNamed('Portagem'),
+        clock: lisbonClock(now),
+        tripsByDayType: flipped,
+        now,
+        onwardStopId: stopNamed('Fernando Namora').id,
+      });
+      expect(onward.map((a) => a.tripId)).toEqual(
+        onwardAt('Portagem', 'Fernando Namora').map((a) => a.tripId),
+      );
+    });
+
+    it('behaves exactly as before when the option is omitted', () => {
+      const now = new Date(weekdayMorning);
+      const input = { stop: stopNamed('Portagem'), clock: lisbonClock(now), tripsByDayType, now };
+      expect(upcomingArrivals({ ...input, onwardStopId: undefined })).toEqual(
+        upcomingArrivals(input),
+      );
+      expect(summary(upcomingArrivals(input).slice(0, 2))).toEqual([
+        { tripId: 'u1-DU-0-852', arrivalAtStopSeconds: 3 * 60 + 4 },
+        { tripId: 'u1-DU-1-823', arrivalAtStopSeconds: 9 * 60 + 18 },
+      ]);
+    });
+  });
 });
 
 describe('soonestPerDirection', () => {

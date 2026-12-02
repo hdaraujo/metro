@@ -72,6 +72,9 @@ visible on screen.
   - Source requests are answered from `tests/fixtures/`.
   - Tile requests are answered with a 1×1 PNG.
   - The clock is fixed at a weekday, 10:44 in Lisbon.
+  - `tests/e2e/support.ts` holds what the specs share: the fixtures, `stubNetwork`, the clock and
+    the `NEAR_PORTAGEM` position. `map.spec.ts` covers the map screen and `settings.spec.ts` the
+    settings view and the owner profile.
 - **Fixtures.** `tests/fixtures/` holds recordings of the live source. `stops.json` and
   `route-shapes.json` are full copies. `trips-DU.sample.json` is a trimmed weekday sample. At the
   e2e scenario's time, the sample has exactly three buses running, and the e2e tests depend on all

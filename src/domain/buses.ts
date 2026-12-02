@@ -158,19 +158,35 @@ export interface ArrivalsInput {
   clock: LisbonClock;
   tripsByDayType: ReadonlyMap<DayType, readonly Trip[]>;
   now: Date;
+  /**
+   * List only the trips that go on to this stop after calling at `stop`. Decided from each trip's
+   * stop sequence, never from its direction code.
+   */
+  onwardStopId?: string;
+}
+
+/**
+ * Whether `trip` calls at `onwardStopId` after its boarding call `call`. The onward call may be
+ * the trip's last stop, since a rider can alight there.
+ */
+function goesOnTo(trip: Trip, call: StopTime, onwardStopId: string): boolean {
+  const boardingIndex = trip.stopTimes.indexOf(call);
+  return trip.stopTimes.some((st, i) => i > boardingIndex && st.stopId === onwardStopId);
 }
 
 /**
  * The next scheduled calls at `stop` within `UPCOMING_HORIZON_SECONDS`, soonest first (ties by
  * `tripId`), one per trip. Unlike `busesInService`, a trip counts whether or not it has left its
  * first stop yet, so a bus still waiting at its terminus is listed as soon as it is among the next
- * to call here, not only once it departs. A trip that ends its run at the stop is not listed.
+ * to call here, not only once it departs. A trip that ends its run at the stop is not listed. With
+ * `onwardStopId`, only the trips that call at that stop afterwards are listed.
  */
 export function upcomingArrivals({
   stop,
   clock,
   tripsByDayType,
   now,
+  onwardStopId,
 }: ArrivalsInput): StopArrival[] {
   const at = now.toISOString();
   // `clock.seconds` is whole seconds, so countdowns are measured from `now` floored to the second.
@@ -183,6 +199,7 @@ export function upcomingArrivals({
       if (seen.has(trip.id)) continue;
       const call = nextBoardingCall(trip, stop.id, offset);
       if (!call || call.seconds - offset > UPCOMING_HORIZON_SECONDS) continue;
+      if (onwardStopId !== undefined && !goesOnTo(trip, call, onwardStopId)) continue;
       seen.add(trip.id);
       const seconds = call.seconds - offset;
       arrivals.push({

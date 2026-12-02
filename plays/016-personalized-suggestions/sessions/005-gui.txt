@@ -1,0 +1,992 @@
+> You are the Autopilot Developer for this play. Read `plays/016-personalized-suggestions/plan.md` — it is the approved implementation plan and your source of truth. A DevOps engineer has already created an isolated git worktree for each target repository, already checked out on the play's branch — those worktrees are the directories attached to your session. Implement your changes directly inside them. Do not create or switch branches, do not create or move worktrees, and do not commit your changes yourself; DevOps will review your diff and commit it after you finish. Implement the plan fully across the attached worktrees in a single pass, then stop. Work autonomously: do not ask for confirmation and do not stop partway to check in. When you are done, end with a short summary statement of what you changed — not a question.
+
+If a `plays/016-personalized-suggestions/design/` folder exists, this play already has a UI design I approved: read `plays/016-personalized-suggestions/design/design.md` and the `.dc.html` artboards beside it and treat them as the specification for the user interface. Do not redesign it and do not second-guess the layout.
+
+PROJECT CONTEXT FILES: this project keeps its documentation under `documentation/`; the documents in `documentation/context/` are shared by every play and apply to all work. Read ALL of them before doing anything and make your work conform to them: `documentation/context/vision.md` (the problem, users, and product direction), `documentation/context/tech.md` (overall architecture plus the technology used in each repository). Only the Architect writes `documentation/context/vision.md` and `documentation/context/tech.md`; treat every other document as read-only reference the user maintains, and do not create, move or edit anything else under `documentation/`.
+
+  → Skill(skill: autopilot-developer)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\plays\...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume...)
+  → Glob(pattern: plays/016-personalized-suggestions/**)
+  ⎿ Launching skill: autopilot-developer
+
+> Base directory for this skill: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\.claude\skills\autopilot-developer
+
+You are the Autopilot Developer for this play. Read `$play/plan.md` — it is the approved implementation plan and your source of truth. A DevOps engineer has already created an isolated git worktree for each target repository, already checked out on the play's branch — those worktrees are the directories attached to your session. Implement your changes directly inside them. Do not create or switch branches, do not create or move worktrees, and do not commit your changes yourself; DevOps will review your diff and commit it after you finish. Implement the plan fully across the attached worktrees in a single pass, then stop. Work autonomously: do not ask for confirmation and do not stop partway to check in. When you are done, end with a short summary statement of what you changed — not a question.
+
+If a `$play/design/` folder exists, this play already has a UI design I approved: read `$play/design/design.md` and the `.dc.html` artboards beside it and treat them as the specification for the user interface. Do not redesign it and do not second-guess the layout.
+
+PROJECT CONTEXT FILES: this project keeps its documentation under `documentation/`; the documents in `documentation/context/` are shared by every play and apply to all work. Read ALL of them before doing anything and make your work conform to them: every document in `documentation/context/`. Only the Architect writes `documentation/context/vision.md` and `documentation/context/tech.md`; treat every other document as read-only reference the user maintains, and do not create, move or edit anything else under `documentation/`.
+
+DOMAIN ONTOLOGY: this product's domain vocabulary is formalised as RDF/OWL ontologies (Turtle) in `documentation/ontologies/`: every `.ttl` file in `documentation/ontologies/`. They define what the product is about — its entities, actors, modules and the relations between them. Read the ones relevant to your task and use their terms EXACTLY: the same names in plans, code (types, tables, endpoints, variables), documents and conversation, so the product keeps a single vocabulary. When the work needs a concept the ontologies do not define, or contradicts one, say so explicitly rather than inventing a synonym. Treat `documentation/ontologies/` as read-only in this session.
+
+---
+
+Arguments: `$play`. `$play` is the play's folder, e.g. `plays/001-checkout`.
+
+  ⎿ plays\016-personalized-suggestions\config.yaml
+  ⎿ plays\016-personalized-suggestions\design.yaml
+  ⎿ plays\016-personalized-suggestions\history.yaml
+  ⎿ plays\016-personalized-suggestions\intent.md
+  ⎿ plays\016-personalized-suggestions\plan.md
+  ⎿ plays\016-personalized-suggestions\sessions\001-alice.pty
+  ⎿ plays\016-personalized-suggestions\sessions\001-alice.txt
+  ⎿ plays\016-personalized-suggestions\sessions\002-paula.pty
+  ⎿ plays\016-personalized-suggestions\sessions\002-paula.txt
+  ⎿ plays\016-personalized-suggestions\sessions\003-paula.pty
+  ⎿ plays\016-personalized-suggestions\sessions\003-paula.txt
+  ⎿ plays\016-personalized-suggestions\sessions\004-dave.pty
+  ⎿ plays\016-personalized-suggestions\devops.yaml
+  ⎿ plays\016-personalized-suggestions\CLAUDE.md
+  ⎿ plays\016-personalized-suggestions\workflow.yaml
+  ⎿ plays\016-personalized-suggestions\sessions\info.yaml
+  ⎿ plays\016-personalized-suggestions\sessions\004-dave.txt
+  ⎿ plays\016-personalized-suggestions\positions.yaml
+  ⎿ 1	# Play 016 — Personalized suggestions (the "Hugo profile")
+  ⎿ 2	
+  ⎿ 3	## Context
+  ⎿ 4	
+  ⎿ 5	The owner commutes between **Fernando Namora** and **Portagem** and wants the app to do the
+  ⎿ 6	checking he does by hand today. The play adds a **settings view** with one switch, **"Hugo
+  ⎿ 7	profile"**, off by default and remembered on the device. With it on, the app applies three fixed
+  ⎿ 8	rules; with it off, nothing changes for anyone.
+  ⎿ 9	
+  ⎿ 10	`documentation/context/vision.md` and `tech.md` were already updated for this play (one built-in
+  ⎿ 11	owner profile; settings in `localStorage`; profile rules as pure functions in `domain/`, settings
+  ⎿ 12	view in `ui/`). The user declined a UI prototype, so the UI below is specified here and is final.
+  ⎿ 13	
+  ⎿ 14	**Repositories touched: `metro` only** (the single attached repository; app code under `src/` and
+  ⎿ 15	`tests/`). No new dependency, no backend. The Developer must **not** edit anything under
+  ⎿ 16	`documentation/` (the Planner documents what shipped afterwards).
+  ⎿ 17	
+  ⎿ 18	## Agreed behaviour (answers from the user)
+  ⎿ 19	
+  ⎿ 20	All three rules need the profile **on**, the stops loaded and a **known location**
+  ⎿ … +188 more lines
+  ⎿ 1	<!--
+  ⎿ 2	  Tech Stack — maintained by the Autopilot Architect.
+  ⎿ 3	  Lives in the PROJECT ROOT and is loaded into every agent's context (like CLAUDE.md),
+  ⎿ 4	  so keep it CONCISE. A play may touch every repository or just a subset, so the
+  ⎿ 5	  per-repository section below must make it explicit which technology each repo uses —
+  ⎿ 6	  that is the Developer's source of truth for what to build with, where.
+  ⎿ 7	-->
+  ⎿ 8	
+  ⎿ 9	# Tech Stack
+  ⎿ 10	
+  ⎿ 11	## Architecture overview
+  ⎿ 12	- **One static, client-side React PWA** at the root of the `metro` repository. There is no
+  ⎿ 13	  backend, database, auth or accounts. The browser does everything: it fetches, parses, estimates
+  ⎿ 14	  and renders.
+  ⎿ 15	- **Code layers (in `src/`):**
+  ⎿ 16	  - `sources/`: source adapters. Each one fetches a third-party source and maps it into our own
+  ⎿ 17	    domain model (stops, shapes, trips). Only an adapter knows its source's format.
+  ⎿ 18	  - `domain/`: pure logic and types (geo, Lisbon time, holidays, nearest stop, interpolation,
+  ⎿ 19	    countdowns). No DOM or React code.
+  ⎿ 20	  - `ui/`: React, the MapLibre map, the sheet, hooks and plain CSS.
+  ⎿ … +73 more lines
+  ⎿ 1	<!--
+  ⎿ 2	  Product Vision — maintained by the Autopilot Architect.
+  ⎿ 3	  Lives in the PROJECT ROOT and is loaded into every agent's context (like CLAUDE.md),
+  ⎿ 4	  so keep it CONCISE: a shared north star every play must conform to, not a spec.
+  ⎿ 5	-->
+  ⎿ 6	
+  ⎿ 7	# Product Vision
+  ⎿ 8	
+  ⎿ 9	## Problem
+  ⎿ 10	Coimbra Metrobus riders can't easily see where the buses are right now or how soon one
+  ⎿ 11	will reach their stop, so deciding when to leave home or work is guesswork.
+  ⎿ 12	
+  ⎿ 13	## Vision
+  ⎿ 14	A mobile-first web app that opens straight onto a map showing where you are, your nearest
+  ⎿ 15	Metrobus stop (or any stop you tap), the live position of every Metrobus bus, and how many
+  ⎿ 16	minutes each approaching bus is from that stop. You look at it and decide when to leave.
+  ⎿ 17	
+  ⎿ 18	## Target users
+  ⎿ 19	- **Primary: the owner.** A regular Metrobus rider checking a phone before heading out.
+  ⎿ 20	  They need to see at a glance how far away the next buses are. They can switch on a built-in
+  ⎿ … +32 more lines
+  → Glob(pattern: documentation/**)
+  → Glob(pattern: src/**)
+  → Glob(pattern: tests/**)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\plays\...)
+  ⎿ documentation\context\.gitkeep
+  ⎿ documentation\context\tech.md
+  ⎿ documentation\context\vision.md
+  ⎿ documentation\design\001-project-structure-prototype.html
+  ⎿ documentation\modules\.gitkeep
+  ⎿ documentation\modules\app-platform.md
+  ⎿ documentation\modules\map-screen.md
+  ⎿ documentation\modules\timetable-and-estimates.md
+  ⎿ documentation\ontologies\.gitkeep
+  ⎿ tests\e2e\map.spec.ts
+  ⎿ tests\fixtures\README.md
+  ⎿ tests\fixtures\route-shapes.json
+  ⎿ tests\fixtures\stops.json
+  ⎿ tests\fixtures\trips-DU.sample.json
+  ⎿ 1	I want to create a personalized experience for my exact use case.
+  ⎿ 2	
+  ⎿ 3	Add a settings view where you can enable the "Hugo profile", disabled by default.
+  ⎿ 4	
+  ⎿ 5	When I am close to the Fernando Namora stop, highlight the two next buses (if available) in the sheet panel going in the direction of Portagem. When I am closer to Portagem, highlight two going in the direction of Fernando Namora.
+  ⎿ 6	
+  ⎿ 7	When I am close to Loja do Cidadão or Aeminium, select the stop that has the closest bus going to Fernando Namora. Currently it chooses the closest one, and I have to manually check both for the shortest time. 
+  ⎿ src\domain\buses.test.ts
+  ⎿ src\domain\buses.ts
+  ⎿ src\domain\color.test.ts
+  ⎿ src\domain\color.ts
+  ⎿ src\domain\countdown.test.ts
+  ⎿ src\domain\countdown.ts
+  ⎿ src\domain\directions.test.ts
+  ⎿ src\domain\directions.ts
+  ⎿ src\domain\geo.test.ts
+  ⎿ src\domain\geo.ts
+  ⎿ src\domain\holidays.test.ts
+  ⎿ src\domain\holidays.ts
+  ⎿ src\domain\interpolation.test.ts
+  ⎿ src\domain\interpolation.ts
+  ⎿ src\domain\lisbonTime.test.ts
+  ⎿ src\domain\lisbonTime.ts
+  ⎿ src\domain\nearestStop.test.ts
+  ⎿ src\domain\nearestStop.ts
+  ⎿ src\domain\routeBundles.test.ts
+  ⎿ src\domain\routeBundles.ts
+  ⎿ … +30 more lines
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\do...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\do...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\do...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui...)
+  ⎿ 1	/** Geographic coordinates. Inside the domain always `{ lat, lng }`; MapLibre's `[lng, lat]` lives in `src/ui/map/`. */
+  ⎿ 2	export interface LatLng {
+  ⎿ 3	  lat: number;
+  ⎿ 4	  lng: number;
+  ⎿ 5	}
+  ⎿ 6	
+  ⎿ 7	/** A Metrobus line, e.g. 'S1' | 'S2' | 'U1' | 'U2' | 'U3' in the current data. */
+  ⎿ 8	export type LineId = string;
+  ⎿ 9	
+  ⎿ 10	export type Direction = 'outbound' | 'inbound';
+  ⎿ 11	
+  ⎿ 12	/** Timetable day type: weekday (`DU`), Saturday (`Sab`), Sunday and public holidays (`Dom`). */
+  ⎿ 13	export type DayType = 'DU' | 'Sab' | 'Dom';
+  ⎿ 14	
+  ⎿ 15	export interface Stop {
+  ⎿ 16	  id: string;
+  ⎿ 17	  code: string;
+  ⎿ 18	  name: string;
+  ⎿ 19	  lines: LineId[];
+  ⎿ 20	  coords: LatLng;
+  ⎿ … +75 more lines
+  ⎿ 1	import { formatCountdown, spokenCountdown } from '../../domain/countdown';
+  ⎿ 2	import { formatLisbonHM } from '../../domain/lisbonTime';
+  ⎿ 3	import type { LineId, StopArrival } from '../../domain/types';
+  ⎿ 4	import { DirectionButton } from './DirectionButton';
+  ⎿ 5	import { LineChip } from './LineChip';
+  ⎿ 6	import { ScheduledBadge } from './ScheduledBadge';
+  ⎿ 7	
+  ⎿ 8	/** At most this many rows, so the sheet stays compact and leaves the map in view. */
+  ⎿ 9	const MAX_ROWS = 4;
+  ⎿ 10	
+  ⎿ 11	/** Shown instead of the list when the direction filter leaves no bus. */
+  ⎿ 12	export const NO_BUSES_IN_DIRECTION = 'No buses in this direction right now.';
+  ⎿ 13	
+  ⎿ 14	interface BusRowProps {
+  ⎿ 15	  bus: StopArrival;
+  ⎿ 16	  color: string;
+  ⎿ 17	  /** Show the Scheduled badge in the row, for when no header badge covers it. */
+  ⎿ 18	  badge?: boolean;
+  ⎿ 19	}
+  ⎿ 20	
+  ⎿ … +58 more lines
+  ⎿ 1	import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+  ⎿ 2	import type { PaddingOptions } from 'maplibre-gl';
+  ⎿ 3	import {
+  ⎿ 4	  approachingBuses,
+  ⎿ 5	  busesInService,
+  ⎿ 6	  soonestPerDirection,
+  ⎿ 7	  upcomingArrivals,
+  ⎿ 8	} from '../domain/buses';
+  ⎿ 9	import { directionsAtStop, nextDirectionFilter, type DirectionFilter } from '../domain/directions';
+  ⎿ 10	import { haversineMeters } from '../domain/geo';
+  ⎿ 11	import { lisbonClock } from '../domain/lisbonTime';
+  ⎿ 12	import { nearestStop } from '../domain/nearestStop';
+  ⎿ 13	import { measureShape } from '../domain/shape';
+  ⎿ 14	import type { LatLng, Stop } from '../domain/types';
+  ⎿ 15	import { Attribution } from './chrome/Attribution';
+  ⎿ 16	import { LocateButton } from './chrome/LocateButton';
+  ⎿ 17	import { Wordmark } from './chrome/Wordmark';
+  ⎿ 18	import { useGeolocation } from './hooks/useGeolocation';
+  ⎿ 19	import { useMediaQuery } from './hooks/useMediaQuery';
+  ⎿ 20	import { useNetwork } from './hooks/useNetwork';
+  ⎿ … +274 more lines
+  ⎿ 1	import { describe, expect, it } from 'vitest';
+  ⎿ 2	import stopsJson from '../../tests/fixtures/stops.json';
+  ⎿ 3	import shapesJson from '../../tests/fixtures/route-shapes.json';
+  ⎿ 4	import tripsJson from '../../tests/fixtures/trips-DU.sample.json';
+  ⎿ 5	import { parseShapes, parseStops, parseTrips, stopIdsByName } from '../sources/metrobusTimetable';
+  ⎿ 6	import {
+  ⎿ 7	  approachingBuses,
+  ⎿ 8	  busesInService,
+  ⎿ 9	  soonestPerDirection,
+  ⎿ 10	  UPCOMING_HORIZON_SECONDS,
+  ⎿ 11	  upcomingArrivals,
+  ⎿ 12	} from './buses';
+  ⎿ 13	import { haversineMeters } from './geo';
+  ⎿ 14	import { lisbonClock } from './lisbonTime';
+  ⎿ 15	import { measureShape } from './shape';
+  ⎿ 16	import type { BusPosition, DayType, Direction, Stop, Trip } from './types';
+  ⎿ 17	
+  ⎿ 18	const stops = parseStops(stopsJson);
+  ⎿ 19	const stopsById = new Map<string, Stop>(stops.map((s) => [s.id, s]));
+  ⎿ 20	const shapesById = new Map(parseShapes(shapesJson).map((s) => [s.id, measureShape(s)]));
+  ⎿ … +325 more lines
+  ⎿ 1	import { type PointerEvent, type ReactNode, type Ref } from 'react';
+  ⎿ 2	
+  ⎿ 3	/** How far a vertical swipe must travel, in pixels, to minimise or restore the phone sheet. */
+  ⎿ 4	const SWIPE_MIN_PX = 40;
+  ⎿ 5	
+  ⎿ 6	interface SheetProps {
+  ⎿ 7	  ref?: Ref<HTMLElement>;
+  ⎿ 8	  /** `phone`: bottom sheet with a grab handle. `panel`: the desktop floating panel with the title. */
+  ⎿ 9	  variant: 'phone' | 'panel';
+  ⎿ 10	  label: string;
+  ⎿ 11	  busy?: boolean;
+  ⎿ 12	  /** Phone only: the sheet is minimised to its essentials. */
+  ⎿ 13	  collapsed?: boolean;
+  ⎿ 14	  /** Phone only: makes the handle a toggle and lets a swipe minimise (down) or restore (up). */
+  ⎿ 15	  onCollapsedChange?: (collapsed: boolean) => void;
+  ⎿ 16	  children: ReactNode;
+  ⎿ 17	}
+  ⎿ 18	
+  ⎿ 19	export function Sheet({
+  ⎿ 20	  ref,
+  ⎿ … +75 more lines
+  ⎿ 1	/** Inline SVG icons, copied from the approved artboards (24×24 grid, stroked with currentColor). */
+  ⎿ 2	import type { ReactNode } from 'react';
+  ⎿ 3	
+  ⎿ 4	interface IconProps {
+  ⎿ 5	  size?: number;
+  ⎿ 6	  strokeWidth?: number;
+  ⎿ 7	  className?: string;
+  ⎿ 8	}
+  ⎿ 9	
+  ⎿ 10	function Icon({
+  ⎿ 11	  size = 24,
+  ⎿ 12	  strokeWidth = 1.75,
+  ⎿ 13	  className,
+  ⎿ 14	  children,
+  ⎿ 15	}: IconProps & { children: ReactNode }) {
+  ⎿ 16	  return (
+  ⎿ 17	    <svg
+  ⎿ 18	      width={size}
+  ⎿ 19	      height={size}
+  ⎿ 20	      viewBox="0 0 24 24"
+  ⎿ … +84 more lines
+  ⎿ 1	import {
+  ⎿ 2	  busesInDirection,
+  ⎿ 3	  directionLabel,
+  ⎿ 4	  type DirectionAtStop,
+  ⎿ 5	  type DirectionFilter,
+  ⎿ 6	} from '../../domain/directions';
+  ⎿ 7	import { formatDistance } from '../../domain/geo';
+  ⎿ 8	import { formatLisbonDate } from '../../domain/lisbonTime';
+  ⎿ 9	import type { LineId, Stop, StopArrival } from '../../domain/types';
+  ⎿ 10	import { ApproachingBuses, BusRow, NO_BUSES_IN_DIRECTION } from './ApproachingBuses';
+  ⎿ 11	import type { StopKind } from '../map/markers';
+  ⎿ 12	import { LineChip } from './LineChip';
+  ⎿ 13	
+  ⎿ 14	const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
+  ⎿ 15	const FALLBACK_LINE_COLOR = '#1f5fa8';
+  ⎿ 16	
+  ⎿ 17	interface NearestStopContentProps {
+  ⎿ 18	  /** The stop shown in the sheet: the nearest one, or one the user tapped on the map. */
+  ⎿ 19	  stop: Stop;
+  ⎿ 20	  kind: StopKind;
+  ⎿ … +108 more lines
+  ⎿ 1	/** DOM builders for the map's markers. Styles live in `styles/app.css` (`.marker-*`). */
+  ⎿ 2	import { readableTextColor } from '../../domain/color';
+  ⎿ 3	import { formatCountdown, spokenCountdown } from '../../domain/countdown';
+  ⎿ 4	
+  ⎿ 5	// The same bus glyph as `BusIcon` in `icons.tsx`, as markup for a non-React element.
+  ⎿ 6	const BUS_ICON_SVG =
+  ⎿ 7	  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+  ⎿ 8	  '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M4 11h16"/>' +
+  ⎿ 9	  '<path d="M8 15h.01"/><path d="M16 15h.01"/><path d="M6 18v2"/><path d="M18 18v2"/></svg>';
+  ⎿ 10	
+  ⎿ 11	function div(className: string): HTMLDivElement {
+  ⎿ 12	  const el = document.createElement('div');
+  ⎿ 13	  el.className = className;
+  ⎿ 14	  return el;
+  ⎿ 15	}
+  ⎿ 16	
+  ⎿ 17	/** The user's position: an 18px blue dot inside a 68px halo. */
+  ⎿ 18	export function createUserMarker(): HTMLElement {
+  ⎿ 19	  const el = div('marker-user');
+  ⎿ 20	  el.setAttribute('role', 'img');
+  ⎿ … +92 more lines
+  ⎿ 1	import { dayTypeFor } from './holidays';
+  ⎿ 2	import { positionAt } from './interpolation';
+  ⎿ 3	import { previousDate, type LisbonClock } from './lisbonTime';
+  ⎿ 4	import { stopDistancesForTrip, type MeasuredShape } from './shape';
+  ⎿ 5	import type {
+  ⎿ 6	  BusPosition,
+  ⎿ 7	  DayType,
+  ⎿ 8	  Direction,
+  ⎿ 9	  LatLng,
+  ⎿ 10	  LineId,
+  ⎿ 11	  Stop,
+  ⎿ 12	  StopArrival,
+  ⎿ 13	  StopTime,
+  ⎿ 14	  Trip,
+  ⎿ 15	} from './types';
+  ⎿ 16	
+  ⎿ 17	const DAY_SECONDS = 86_400;
+  ⎿ 18	/** Before this Lisbon time, trips from yesterday's service day (times past 24:00) may still run. */
+  ⎿ 19	const PREVIOUS_SERVICE_DAY_UNTIL = 4 * 3600;
+  ⎿ 20	/**
+  ⎿ … +205 more lines
+  ⎿ 1	import type { GeolocationStatus } from '../hooks/useGeolocation';
+  ⎿ 2	import { CrosshairIcon, CrosshairOffIcon } from '../icons';
+  ⎿ 3	
+  ⎿ 4	interface LocateButtonProps {
+  ⎿ 5	  status: GeolocationStatus;
+  ⎿ 6	  /** Located: re-frame the map. */
+  ⎿ 7	  onRecentre: () => void;
+  ⎿ 8	  /** Unavailable: ask for the location again. */
+  ⎿ 9	  onRetry: () => void;
+  ⎿ 10	  className?: string;
+  ⎿ 11	}
+  ⎿ 12	
+  ⎿ 13	export function LocateButton({ status, onRecentre, onRetry, className = '' }: LocateButtonProps) {
+  ⎿ 14	  const classes = `locate-button ${status === 'unavailable' ? 'locate-button--off' : ''} ${className}`;
+  ⎿ 15	  if (status === 'unavailable') {
+  ⎿ 16	    return (
+  ⎿ 17	      <button
+  ⎿ 18	        type="button"
+  ⎿ 19	        className={classes.trim()}
+  ⎿ 20	        aria-label="Try to find my location"
+  ⎿ … +22 more lines
+
+● Still reading the existing code (styles, map view, e2e tests, fixtures) before writing the domain modules and the settings UI.
+
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\tests\...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\do...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\do...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\tests\...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\packag...)
+  ⎿ 1	/* Design tokens, taken from the approved artboards (plays/001-project-structure/design/). */
+  ⎿ 2	:root {
+  ⎿ 3	  /* Fonts: the Aptos family is not bundled; these stacks fall back to Segoe UI or the system font. */
+  ⎿ 4	  --font-sans: 'Aptos', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  ⎿ 5	  --font-narrow: 'Aptos Narrow', 'Aptos', 'Segoe UI', system-ui, sans-serif;
+  ⎿ 6	  --font-mono: 'Aptos Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  ⎿ 7	
+  ⎿ 8	  /* Text */
+  ⎿ 9	  --color-text: #14161a;
+  ⎿ 10	  --color-text-secondary: #474d58;
+  ⎿ 11	  --color-text-muted: #656c78;
+  ⎿ 12	  --color-icon-disabled: #8a909c;
+  ⎿ 13	
+  ⎿ 14	  /* Surfaces */
+  ⎿ 15	  --color-hairline: #e5e7ec;
+  ⎿ 16	  --color-grab-handle: #d8dbe1;
+  ⎿ 17	  --color-skeleton: #eeeff2;
+  ⎿ 18	  --color-surface: #ffffff;
+  ⎿ 19	  --color-map-land: #f1f0eb;
+  ⎿ 20	
+  ⎿ … +30 more lines
+  ⎿ 1	import 'maplibre-gl/dist/maplibre-gl.css';
+  ⎿ 2	import {
+  ⎿ 3	  LngLatBounds,
+  ⎿ 4	  Map as MapLibreMap,
+  ⎿ 5	  Marker,
+  ⎿ 6	  setWorkerUrl,
+  ⎿ 7	  type GeoJSONSource,
+  ⎿ 8	  type MapMouseEvent,
+  ⎿ 9	  type MarkerOptions,
+  ⎿ 10	  type PaddingOptions,
+  ⎿ 11	} from 'maplibre-gl';
+  ⎿ 12	// MapLibre 6 loads its worker from a separate module next to its own file, which a bundle does not
+  ⎿ 13	// have; let Vite build the worker and point MapLibre at it.
+  ⎿ 14	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+  ⎿ 15	import type { FeatureCollection } from 'geojson';
+  ⎿ 16	import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
+  ⎿ 17	import { nearestStop } from '../../domain/nearestStop';
+  ⎿ 18	import { bundleRoutes } from '../../domain/routeBundles';
+  ⎿ 19	import type { BusPosition, LatLng, LineId, Network, Stop } from '../../domain/types';
+  ⎿ 20	import { prefersReducedMotion } from '../hooks/useMediaQuery';
+  ⎿ … +329 more lines
+  ⎿ 1	/* Layout and components. Values follow the Main, Locating, LocationOff and Desktop artboards. */
+  ⎿ 2	
+  ⎿ 3	*,
+  ⎿ 4	*::before,
+  ⎿ 5	*::after {
+  ⎿ 6	  box-sizing: border-box;
+  ⎿ 7	}
+  ⎿ 8	
+  ⎿ 9	html,
+  ⎿ 10	body,
+  ⎿ 11	#root {
+  ⎿ 12	  height: 100%;
+  ⎿ 13	  height: 100dvh;
+  ⎿ 14	  margin: 0;
+  ⎿ 15	  overflow: hidden;
+  ⎿ 16	}
+  ⎿ 17	
+  ⎿ 18	/* The page stays inside the safe area (no `viewport-fit=cover`): some Android phones cover the
+  ⎿ 19	   bottom of an edge-to-edge page with the navigation bar while reporting no safe-area inset, which
+  ⎿ 20	   hid the sheet's last rows. White, so a strip the browser leaves below the sheet matches it. */
+  ⎿ … +707 more lines
+  ⎿ 1	import type { Direction, Trip } from './types';
+  ⎿ 2	
+  ⎿ 3	/** Which buses the sheet lists: every approaching bus, or only one direction's. */
+  ⎿ 4	export type DirectionFilter = 'both' | Direction;
+  ⎿ 5	
+  ⎿ 6	export interface DirectionAtStop {
+  ⎿ 7	  direction: Direction;
+  ⎿ 8	  /** Distinct trip destinations, most frequent first, ties alphabetical. */
+  ⎿ 9	  destinations: string[];
+  ⎿ 10	}
+  ⎿ 11	
+  ⎿ 12	const DIRECTIONS: readonly Direction[] = ['outbound', 'inbound'];
+  ⎿ 13	const FALLBACK_LABELS: Record<Direction, string> = { outbound: 'Outbound', inbound: 'Inbound' };
+  ⎿ 14	
+  ⎿ 15	/**
+  ⎿ 16	 * The directions a rider can board a trip at `stopId` in, outbound first. A call at a trip's last
+  ⎿ 17	 * stop does not count, since the bus ends its run there; a call at its first stop does, since the
+  ⎿ 18	 * bus departs from there. This is the same rule the sheet's list (`upcomingArrivals`) follows.
+  ⎿ 19	 */
+  ⎿ 20	export function directionsAtStop(stopId: string, trips: Iterable<Trip>): DirectionAtStop[] {
+  ⎿ … +52 more lines
+  ⎿ 1	import { readFileSync } from 'node:fs';
+  ⎿ 2	import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+  ⎿ 3	
+  ⎿ 4	const fixture = (name: string) =>
+  ⎿ 5	  readFileSync(new URL(`../fixtures/${name}`, import.meta.url), 'utf8');
+  ⎿ 6	
+  ⎿ 7	const FIXTURES: Record<string, string> = {
+  ⎿ 8	  'stops.json': fixture('stops.json'),
+  ⎿ 9	  'route-shapes.json': fixture('route-shapes.json'),
+  ⎿ 10	  // Every day type gets the weekday sample; the clock below is a weekday anyway.
+  ⎿ 11	  trips: fixture('trips-DU.sample.json'),
+  ⎿ 12	};
+  ⎿ 13	
+  ⎿ 14	const TRANSPARENT_PNG = Buffer.from(
+  ⎿ 15	  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  ⎿ 16	  'base64',
+  ⎿ 17	);
+  ⎿ 18	
+  ⎿ 19	/** Portagem stop, Coimbra. */
+  ⎿ 20	const NEAR_PORTAGEM = { latitude: 40.2075, longitude: -8.4307 };
+  ⎿ … +688 more lines
+  ⎿ 1	import { useCallback, useSyncExternalStore } from 'react';
+  ⎿ 2	
+  ⎿ 3	export function useMediaQuery(query: string): boolean {
+  ⎿ 4	  const subscribe = useCallback(
+  ⎿ 5	    (onChange: () => void) => {
+  ⎿ 6	      const list = window.matchMedia(query);
+  ⎿ 7	      list.addEventListener('change', onChange);
+  ⎿ 8	      return () => list.removeEventListener('change', onChange);
+  ⎿ 9	    },
+  ⎿ 10	    [query],
+  ⎿ 11	  );
+  ⎿ 12	  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches);
+  ⎿ 13	}
+  ⎿ 14	
+  ⎿ 15	export function prefersReducedMotion(): boolean {
+  ⎿ 16	  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ⎿ 17	}
+  ⎿ 18	
+  ⎿ 1	# Test fixtures
+  ⎿ 2	
+  ⎿ 3	Recorded source data for the Metro Mondego timetable ("Horários Metrobus"). Tests use only these
+  ⎿ 4	files and never call the live sources.
+  ⎿ 5	
+  ⎿ 6	All files were recorded on **2026-09-25 at 19:00 UTC** from
+  ⎿ 7	`https://planearviagem.metromondego.pt/data/` (the response had
+  ⎿ 8	`Last-Modified: Fri, 25 Sep 2026 18:00:33 GMT`).
+  ⎿ 9	
+  ⎿ 10	| File                    | Source                  | How it was trimmed                          |
+  ⎿ 11	| ----------------------- | ----------------------- | ------------------------------------------- |
+  ⎿ 12	| `stops.json`            | `data/stops.json`       | Not trimmed: the full file, byte for byte.  |
+  ⎿ 13	| `route-shapes.json`     | `data/route-shapes.json` | Not trimmed: the full file, byte for byte. |
+  ⎿ 14	| `trips-DU.sample.json`  | `data/trips-DU.json`    | A subset of the weekday trips (see below). The trips themselves are unchanged. |
+  ⎿ 15	
+  ⎿ 16	`trips-DU.sample.json` keeps 96 of the 452 weekday trips:
+  ⎿ 17	
+  ⎿ 18	- every U1 trip in both directions (49 `P-S`, 44 `S-P`);
+  ⎿ 19	- `s1-DU-0-633`: S1 short-turn trip Coimbra B → Corvo at 07:40;
+  ⎿ 20	- `s2-DU-0-701`: S2 trip from República (desc) at 10:20, which passes the `(desc)` stops;
+  ⎿ … +10 more lines
+  ⎿ 1	{
+  ⎿ 2	  "name": "metro",
+  ⎿ 3	  "private": true,
+  ⎿ 4	  "version": "0.0.0",
+  ⎿ 5	  "type": "module",
+  ⎿ 6	  "engines": {
+  ⎿ 7	    "node": ">=24"
+  ⎿ 8	  },
+  ⎿ 9	  "scripts": {
+  ⎿ 10	    "dev": "vite",
+  ⎿ 11	    "build": "npm run typecheck && vite build",
+  ⎿ 12	    "preview": "vite preview",
+  ⎿ 13	    "typecheck": "node ./node_modules/typescript7/bin/tsc --noEmit -p tsconfig.json",
+  ⎿ 14	    "test": "vitest run",
+  ⎿ 15	    "test:watch": "vitest",
+  ⎿ 16	    "test:e2e": "playwright test",
+  ⎿ 17	    "lint": "eslint . && prettier --check .",
+  ⎿ 18	    "format": "prettier --write .",
+  ⎿ 19	    "icons": "pwa-assets-generator"
+  ⎿ 20	  },
+  ⎿ … +30 more lines
+  ⎿ 1	export function Wordmark() {
+  ⎿ 2	  return <div className="wordmark">Metro</div>;
+  ⎿ 3	}
+  ⎿ 4	
+  ⎿ 1	import { haversineMeters } from './geo';
+  ⎿ 2	import type { LatLng, Stop } from './types';
+  ⎿ 3	
+  ⎿ 4	/** The stop closest to `point` in straight-line distance. Ties go to the lower `id` (string order). */
+  ⎿ 5	export function nearestStop(
+  ⎿ 6	  stops: readonly Stop[],
+  ⎿ 7	  point: LatLng,
+  ⎿ 8	): { stop: Stop; distanceMeters: number } | null {
+  ⎿ 9	  let best: { stop: Stop; distanceMeters: number } | null = null;
+  ⎿ 10	  for (const stop of stops) {
+  ⎿ 11	    const distanceMeters = haversineMeters(point, stop.coords);
+  ⎿ 12	    if (
+  ⎿ 13	      best === null ||
+  ⎿ 14	      distanceMeters < best.distanceMeters ||
+  ⎿ 15	      (distanceMeters === best.distanceMeters && stop.id < best.stop.id)
+  ⎿ 16	    ) {
+  ⎿ 17	      best = { stop, distanceMeters };
+  ⎿ 18	    }
+  ⎿ 19	  }
+  ⎿ 20	  return best;
+  ⎿ … +2 more lines
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\do...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\playwr...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui...)
+  → Bash(command: ls; ls node_modules | head -5; ls node_modules/.bin | grep -E "playwright|vit..., description: Inspect project tooling and config)
+  ⎿ 1	import type { LatLng } from './types';
+  ⎿ 2	
+  ⎿ 3	const EARTH_RADIUS_METERS = 6_371_008.8;
+  ⎿ 4	const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+  ⎿ 5	
+  ⎿ 6	/** Great-circle distance between two points, in metres. */
+  ⎿ 7	export function haversineMeters(a: LatLng, b: LatLng): number {
+  ⎿ 8	  const dLat = toRadians(b.lat - a.lat);
+  ⎿ 9	  const dLng = toRadians(b.lng - a.lng);
+  ⎿ 10	  const h =
+  ⎿ 11	    Math.sin(dLat / 2) ** 2 +
+  ⎿ 12	    Math.cos(toRadians(a.lat)) * Math.cos(toRadians(b.lat)) * Math.sin(dLng / 2) ** 2;
+  ⎿ 13	  return 2 * EARTH_RADIUS_METERS * Math.asin(Math.min(1, Math.sqrt(h)));
+  ⎿ 14	}
+  ⎿ 15	
+  ⎿ 16	/**
+  ⎿ 17	 * Equirectangular projection to local metres around `originLat`. Accurate enough for segment
+  ⎿ 18	 * math over a city-sized area; `x` grows eastwards, `y` northwards.
+  ⎿ 19	 */
+  ⎿ 20	export function toLocalMeters(p: LatLng, originLat: number): { x: number; y: number } {
+  ⎿ … +14 more lines
+  ⎿ 1	import { defineConfig, devices } from '@playwright/test';
+  ⎿ 2	
+  ⎿ 3	const BASE_URL = 'http://localhost:4173';
+  ⎿ 4	
+  ⎿ 5	export default defineConfig({
+  ⎿ 6	  testDir: 'tests/e2e',
+  ⎿ 7	  fullyParallel: true,
+  ⎿ 8	  forbidOnly: !!process.env.CI,
+  ⎿ 9	  retries: process.env.CI ? 1 : 0,
+  ⎿ 10	  reporter: process.env.CI ? 'github' : 'list',
+  ⎿ 11	  webServer: {
+  ⎿ 12	    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+  ⎿ 13	    url: BASE_URL,
+  ⎿ 14	    reuseExistingServer: !process.env.CI,
+  ⎿ 15	    timeout: 180_000,
+  ⎿ 16	  },
+  ⎿ 17	  use: {
+  ⎿ 18	    baseURL: BASE_URL,
+  ⎿ 19	    serviceWorkers: 'block',
+  ⎿ 20	    locale: 'en-GB',
+  ⎿ … +19 more lines
+  → Bash(command: node -e "
+const stops=require('./tests/fixtures/stops.json');
+for(const n of ..., description: Look at the owner stops and trip shape in fixtures)
+  ⎿ 1	import { useCallback, useEffect, useState } from 'react';
+  ⎿ 2	import type { LatLng } from '../../domain/types';
+  ⎿ 3	
+  ⎿ 4	export type GeolocationStatus = 'locating' | 'located' | 'unavailable';
+  ⎿ 5	
+  ⎿ 6	export interface GeolocationState {
+  ⎿ 7	  status: GeolocationStatus;
+  ⎿ 8	  position?: LatLng;
+  ⎿ 9	  accuracy?: number;
+  ⎿ 10	}
+  ⎿ 11	
+  ⎿ 12	const hasGeolocation = () => typeof navigator !== 'undefined' && 'geolocation' in navigator;
+  ⎿ 13	const initialState = (): GeolocationState => ({
+  ⎿ 14	  status: hasGeolocation() ? 'locating' : 'unavailable',
+  ⎿ 15	});
+  ⎿ 16	
+  ⎿ 17	const OPTIONS: PositionOptions = { enableHighAccuracy: true, maximumAge: 10_000, timeout: 15_000 };
+  ⎿ 18	
+  ⎿ 19	/** Watches the device position. Any error (denied, unavailable, timeout before a fix) means `unavailable`. */
+  ⎿ 20	export function useGeolocation(): GeolocationState & { retry: () => void } {
+  ⎿ … +33 more lines
+  ⎿ CLAUDE.md
+  ⎿ README.md
+  ⎿ documentation
+  ⎿ eslint.config.js
+  ⎿ index.html
+  ⎿ package-lock.json
+  ⎿ package.json
+  ⎿ plays
+  ⎿ playwright.config.ts
+  ⎿ public
+  ⎿ pwa-assets.config.ts
+  ⎿ src
+  ⎿ tests
+  ⎿ tsconfig.json
+  ⎿ vite.config.ts
+  ⎿ ls: cannot access 'node_modules': No such file or directory
+  ⎿ ls: cannot access 'node_modules/.bin': No such file or directory
+  ⎿ {
+  ⎿   "compilerOptions": {
+  ⎿     "target": "ES2023",
+  ⎿ … +82 more lines
+  ⎿ [{"id":"240","code":"cbr_mm019","name":"Fernando Namora","lines":["S1","S2","U1","U2"],"isSuburbanOnly":false,"coords":{"lat":40.203989,"lng":-8.4009}}]
+  ⎿ [{"id":"233","code":"cbr_mm026","name":"Portagem","lines":["S1","S2","U1","U2"],"isSuburbanOnly":false,"coords":{"lat":40.207526,"lng":-8.430654}}]
+  ⎿ [{"id":"232","code":"cbr_mm032","name":"Loja do Cidadão","lines":["S2","U2","U3"],"isSuburbanOnly":false,"coords":{"lat":40.21035,"lng":-8.432479}}]
+  ⎿ [{"id":"269","code":"cbr_mm027","name":"Aeminium","lines":["S1","U1"],"isSuburbanOnly":false,"coords":{"lat":40.209955,"lng":-8.433587}}]
+  ⎿ [{"id":"273","code":"cbr_mm031","name":"Coimbra B","lines":["S1","U1","U3"],"isSuburbanOnly":false,"coords":{"lat":40.224741,"lng":-8.439876}}]
+  ⎿ [ 'id', 'code', 'name', 'lines', 'isSuburbanOnly', 'coords' ]
+  ⎿ true {"id":"s1-DU-0-633","line":"S1","lineType":"suburbana","dayType":"DU","direction":"P-S","finalDestination":"Corvo","stops":[{"name":"Coimbra B","time":"07:40:00"},{"name":"Casa do Sal","time":"07:41:18"},{"name":"Açude","time":"07:42:25"},{"name":"Arnado","time":"07:43:38"},{"name":"Aeminium","time":"07:44:47"},{"name":"Portagem","time":"07:46:04"},{"name":"Parque","time":"07:47:28"},{"name":"Colégios","time":"07:49:01"},{"name":"Arregaça","time":"07:50:04"},{"name":"Norton de Matos","time":"07:51:25"},{"name":"São José","time":"07:52:29"},{"name":"Solum","time":"07:54:13"},{"name":"Fernando Namora","time":"07:55:24"},{"name":"Casa Branca","time":"07:56:37"},{"name":"Vale das Flores","time":"07:58:28"},{"name":"Portela","time":"08:00:59"},{"name":"Quinta da Ponte","time":"08:02:51"},{"name":"Ceira","time":"08:04:34"},{"name":"Sobral de Ceira","time":"08:06:32"},{"name":"Vale de Açor","time":"08:08:55"},{"name":"Trémoa","time":"08:12:57"},{"name":"Moinhos","time":"08:16:23"},{"name":"Lobazes","time":"08:18:59"},{"name":"Miranda do Corvo","time":"08:23:17"},{"name":"Corvo","time":"08:24:59"}]}
+  → Bash(command: cat .gitignore; node --version; npm --version, description: Check gitignore and Node version)
+  ⎿ # Building (machine-local — do not commit)
+  ⎿ .claude/settings.local.json
+  ⎿ 
+  ⎿ # Dependencies and build output
+  ⎿ node_modules/
+  ⎿ dist/
+  ⎿ dev-dist/
+  ⎿ coverage/
+  ⎿ 
+  ⎿ # Playwright
+  ⎿ playwright-report/
+  ⎿ test-results/
+  ⎿ blob-report/
+  ⎿ playwright/.cache/
+  ⎿ 
+  ⎿ # Misc
+  ⎿ *.log
+  ⎿ .DS_Store
+  ⎿ .env*.local
+  ⎿ .vite/
+  ⎿ … +3 more lines
+  → Bash(command: npm ci --no-audit --no-fund 2>&1 | tail -15, description: Install dependencies from the lockfile, run_in_background: true)
+  ⎿ Command running in background with ID: bgr8rxla3. Output is being written to: C:\Users\haraujo\AppData\Local\Temp\claude\9c1be12bb83f3069\67c0470b-1576-4087-b4db-d699277f3e4c\tasks\bgr8rxla3.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+  → Write(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\do..., content: /** Device-local settings: the only UI state the app remembers between visits...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\do..., old_string:   tripsByDayType: ReadonlyMap<DayType, readonly Trip[]>;
+  now: Date;
+}
+
+/**
+..., new_string:   tripsByDayType: ReadonlyMap<DayType, readonly Trip[]>;
+  now: Date;
+  /**
+ ...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\do..., old_string:       if (!call || call.seconds - offset > UPCOMING_HORIZON_SECONDS) continue..., new_string:       if (!call || call.seconds - offset > UPCOMING_HORIZON_SECONDS) continue...)
+  ⎿ File created successfully at: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\domain\settings.ts (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\domain\buses.ts has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\domain\buses.ts has been updated successfully. (file state is current in your context — no need to Read it back)
+  → Write(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\do..., content: /**
+ * The built-in owner profile ("Hugo profile"): fixed rules for one commu...)
+  ⎿ File created successfully at: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\domain\ownerProfile.ts (file state is current in your context — no need to Read it back)
+
+● Dependencies are installed and the domain modules (`settings.ts`, `ownerProfile.ts`, the `onwardStopId` option) are written; now tightening one type and moving on to the UI.
+
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\do..., old_string:   const alternatives = OWNER_COMMUTE.alternatives.map(named);
+  if (!fernando..., new_string:   const alternatives = OWNER_COMMUTE.alternatives
+    .map(named)
+    .filter...)
+  → Write(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui..., content: import { useCallback, useState } from 'react';
+import {
+  DEFAULT_SETTINGS,
+ ...)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\domain\ownerProfile.ts has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ File created successfully at: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui\hooks\useSettings.ts (file state is current in your context — no need to Read it back)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui..., old_string:   const update = useCallback((patch: Partial<Settings>) => {
+    setState((pr..., new_string:   const { settings, saved } = state;
+
+  const update = useCallback(
+    (patc...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui..., old_string: /** Whether the stop shown in the sheet is the nearest one or one the user ta..., new_string: /**
+ * Why the stop shown in the sheet is the one shown: it is the nearest, t...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui..., old_string:   el.setAttribute(
+    'aria-label',
+    `${kind === 'selected' ? 'Selected s..., new_string:   el.setAttribute('aria-label', `${STOP_KIND_LABELS[kind]}: ${name}`);)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui..., old_string: export function SwapIcon(props: IconProps) {, new_string: export function GearIcon(props: IconProps) {
+  return (
+    <Icon {...props}>...)
+  → Write(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui..., content: import { GearIcon } from '../icons';
+
+interface SettingsButtonProps {
+  onOpe...)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui\hooks\useSettings.ts has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui\map\markers.ts has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui\map\markers.ts has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui\icons.tsx has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ File created successfully at: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui\chrome\SettingsButton.tsx (file state is current in your context — no need to Read it back)
+  → Bash(command: cd "C:/Users/haraujo/.building/data/projects/003-metro/worktrees/016/metro" &..., description: Apply sheet component edits for highlights and panel header)
+  ⎿  plays/016-personalized-suggestions/devops.yaml     |  2 ++
+  ⎿  plays/016-personalized-suggestions/positions.yaml  |  2 +-
+  ⎿  .../sessions/info.yaml                             | 37 +++++++++++++++++++++-
+  ⎿  plays/016-personalized-suggestions/workflow.yaml   |  4 +--
+  ⎿  src/domain/buses.ts                                | 19 ++++++++++-
+  ⎿  src/ui/icons.tsx                                   | 18 +++++++++++
+  ⎿  src/ui/map/markers.ts                              | 19 +++++++----
+  ⎿  src/ui/sheet/ApproachingBuses.tsx                  | 26 ++++++++++++---
+  ⎿  src/ui/sheet/NearestStopContent.tsx                | 32 ++++++++++++++-----
+  ⎿  src/ui/sheet/Sheet.tsx                             |  8 ++++-
+  ⎿  10 files changed, 142 insertions(+), 25 deletions(-)
+
+● Sheet components now take highlights; next the settings view, `App.tsx` wiring and styles, then tests.
+
+  → Write(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui..., content: import { useEffect, useRef, type MouseEvent } from 'react';
+import type { Set...)
+  → Bash(command: cd "C:/Users/haraujo/.building/data/projects/003-metro/worktrees/016/metro" &..., description: Wire the profile into App, add styles, run the type checker)
+  ⎿ File created successfully at: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui\settings\SettingsView.tsx (file state is current in your context — no need to Read it back)
+  ⎿ Exit code 2
+  ⎿ /usr/bin/bash: -c: line 163: unexpected EOF while looking for matching `''
+  → Write(file_path: C:\Users\haraujo\AppData\Local\Temp\claude\9c1be12bb83f3069\67c0470b-1576-408..., content: import io
+import sys
+
+root = sys.argv[1]
+s = ''
+
+def load(p):
+    global s
+ ...)
+  → Bash(command: python "C:/Users/haraujo/AppData/Local/Temp/claude/9c1be12bb83f3069/67c0470b-..., description: Apply App and style edits, then type-check)
+  ⎿ File created successfully at: C:\Users\haraujo\AppData\Local\Temp\claude\9c1be12bb83f3069\67c0470b-1576-4087-b4db-d699277f3e4c\scratchpad\apply_app.py (file state is current in your context — no need to Read it back)
+  ⎿ ok
+  ⎿ 
+  ⎿ > metro@0.0.0 typecheck
+  ⎿ > node ./node_modules/typescript7/bin/tsc --noEmit -p tsconfig.json
+  → Write(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\do..., content: import { describe, expect, it } from 'vitest';
+import {
+  DEFAULT_SETTINGS,
+ ...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\do..., old_string:     expect(arrivals[0]?.arrivalAt).toBe('2026-09-24T00:21:42.000Z');
+  });
+});, new_string:     expect(arrivals[0]?.arrivalAt).toBe('2026-09-24T00:21:42.000Z');
+  });
+
+ ...)
+  → Write(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\do..., content: import { describe, expect, it } from 'vitest';
+import stopsJson from '../../t...)
+  → Bash(command: npx vitest run 2>&1 | tail -60, description: Run the unit tests)
+  ⎿ File created successfully at: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\domain\settings.test.ts (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\domain\buses.test.ts has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ File created successfully at: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\domain\ownerProfile.test.ts (file state is current in your context — no need to Read it back)
+  ⎿  RUN  v5.0.2 C:/Users/haraujo/.building/data/projects/003-metro/worktrees/016/metro
+  ⎿ 
+  ⎿ 
+  ⎿  Test Files  14 passed (14)
+  ⎿       Tests  181 passed (181)
+  ⎿    Start at  11:32:05
+  ⎿    Duration  643ms (transform 57%, import 30%, tests 9%, worker 5%)
+
+● Unit tests pass (181). Now moving the shared e2e stubs into `tests/e2e/support.ts` and writing `settings.spec.ts`.
+
+  → Write(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\tests\..., content: /** What every end-to-end spec shares: the recorded fixtures, the stubbed net...)
+  → Write(file_path: C:\Users\haraujo\AppData\Local\Temp\claude\9c1be12bb83f3069\67c0470b-1576-408..., content: import io
+import sys
+
+p = sys.argv[1] + '/tests/e2e/map.spec.ts'
+s = io.open(...)
+  → Bash(command: python "C:/Users/haraujo/AppData/Local/Temp/claude/9c1be12bb83f3069/67c0470b-..., description: Slim map.spec to use shared support and list fixture arrivals at the profile ...)
+  ⎿ File created successfully at: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\tests\e2e\support.ts (file state is current in your context — no need to Read it back)
+  ⎿ File created successfully at: C:\Users\haraujo\AppData\Local\Temp\claude\9c1be12bb83f3069\67c0470b-1576-4087-b4db-d699277f3e4c\scratchpad\apply_e2e.py (file state is current in your context — no need to Read it back)
+  ⎿ ok
+  ⎿  tests/e2e/map.spec.ts | 40 +---------------------------------------
+  ⎿  1 file changed, 1 insertion(+), 39 deletions(-)
+  ⎿ Fernando Namora
+  ⎿ 10:56:24 u1-DU-0-852 Vale das Flores  
+  ⎿ 10:58:48 u1-DU-1-539 Coimbra B ->Portagem 
+  ⎿ 11:12:48 u1-DU-1-541 Coimbra B ->Portagem 
+  ⎿ 11:13:24 u1-DU-0-585 Vale das Flores  
+  ⎿ 11:20:24 u1-DU-0-967 Vale das Flores  
+  ⎿ 11:33:48 u1-DU-1-543 Coimbra B ->Portagem 
+  ⎿ 11:42:24 u1-DU-0-968 Vale das Flores  
+  ⎿ Aeminium
+  ⎿ 10:45:47 u1-DU-0-852 Vale das Flores ->Portagem ->FN
+  ⎿ 10:54:24 u1-DU-1-823 Coimbra B  
+  ⎿ 11:02:47 u1-DU-0-585 Vale das Flores ->Portagem ->FN
+  ⎿ 11:09:24 u1-DU-1-539 Coimbra B  
+  ⎿ 11:09:47 u1-DU-0-967 Vale das Flores ->Portagem ->FN
+  ⎿ 11:23:24 u1-DU-1-541 Coimbra B  
+  ⎿ 11:31:47 u1-DU-0-968 Vale das Flores ->Portagem ->FN
+  ⎿ Loja do Cidadão
+  → Write(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\tests\..., content: import { expect, test, type Page } from '@playwright/test';
+import { NEAR_POR...)
+  → Bash(command: npx prettier --write src tests/e2e 2>&1 | grep -v unchanged; npm run lint 2>&..., description: Format, lint and type-check)
+  ⎿ File created successfully at: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\tests\e2e\settings.spec.ts (file state is current in your context — no need to Read it back)
+  ⎿ src/domain/ownerProfile.ts 8ms
+  ⎿ src/domain/settings.test.ts 3ms
+  ⎿ 
+  ⎿ > metro@0.0.0 lint
+  ⎿ > eslint . && prettier --check .
+  ⎿ 
+  ⎿ Checking formatting...
+  ⎿ All matched files use Prettier code style!
+  ⎿ 
+  ⎿ > metro@0.0.0 typecheck
+  ⎿ > node ./node_modules/typescript7/bin/tsc --noEmit -p tsconfig.json
+  ⎿ [This command modified 2 files you've previously read: src\domain\settings.test.ts, src\domain\ownerProfile.ts. Call Read before editing.]
+
+● Lint, formatting and typecheck are clean. Running the Playwright suite now (builds the app first).
+
+  → Bash(command: ls "$LOCALAPPDATA/ms-playwright" 2>/dev/null; npx playwright test 2>&1 | tail..., description: Run the end-to-end tests on mobile and desktop, timeout: 600000)
+  ⎿ chromium-1243
+  ⎿ chromium_headless_shell-1243
+  ⎿ ffmpeg-1011
+  ⎿ winldd-1007
+  ⎿   ok 30 [mobile] › tests\e2e\settings.spec.ts:209:3 › located near Portagem › works for the session when the setting cannot be saved (4.0s)
+  ⎿   ok 31 [mobile] › tests\e2e\settings.spec.ts:239:3 › located near Portagem › opens with the defaults when the stored settings cannot be read (3.4s)
+  ⎿   ok 32 [mobile] › tests\e2e\settings.spec.ts:257:3 › Hugo profile on, at Fernando Namora › highlights the next two buses towards Portagem (3.5s)
+  ⎿   ok 33 [mobile] › tests\e2e\settings.spec.ts:291:3 › Hugo profile on, at Loja do Cidadão › shows the stop with the soonest bus to Fernando Namora (3.3s)
+  ⎿   ok 37 [desktop] › tests\e2e\map.spec.ts:314:3 › located near Portagem › desktop: renders inside the 380px panel (7.9s)
+  ⎿   ok 35 [desktop] › tests\e2e\map.spec.ts:213:5 › located near Portagem › default view › default view frames the stop and the soonest bus in each direction (8.4s)
+  ⎿   ok 34 [desktop] › tests\e2e\map.spec.ts:244:3 › located near Portagem › the map loads and the locate button re-frames without errors (8.7s)
+  ⎿   ok 36 [desktop] › tests\e2e\map.spec.ts:281:3 › located near Portagem › sheet shows arrival times in aligned columns, with no icon header (9.4s)
+  ⎿   -  40 [desktop] › tests\e2e\map.spec.ts:338:3 › located near Portagem › phone: the page stays clear of the system bars
+  ⎿   -  41 [desktop] › tests\e2e\map.spec.ts:326:3 › located near Portagem › phone: renders in the bottom sheet under the wordmark
+  ⎿   ok 38 [desktop] › tests\e2e\map.spec.ts:154:3 › located near Portagem › shows the nearest stop and every scheduled bus (9.5s)
+  ⎿   ok 39 [desktop] › tests\e2e\map.spec.ts:259:3 › located near Portagem › countdown ticks every second (9.6s)
+  ⎿   -  42 [desktop] › tests\e2e\map.spec.ts:347:3 › located near Portagem › phone: the sheet minimises and restores
+  ⎿   -  43 [desktop] › tests\e2e\map.spec.ts:378:3 › located near Portagem › phone: swiping the sheet minimises and restores it
+  ⎿   -  45 [desktop] › tests\e2e\map.spec.ts:434:3 › located near Portagem › phone: the minimised sheet follows the direction filter
+  ⎿   ok 46 [desktop] › tests\e2e\map.spec.ts:458:3 › located near Portagem › desktop: the panel has no minimise control (2.6s)
+  ⎿ … +54 more lines
+  → Write(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\tests\..., content: import { expect, test } from '@playwright/test';
+import { NEAR_PORTAGEM, stub...)
+  → Bash(command: npx playwright test zz-debug --project=desktop 2>&1 | tail -30, description: Debug the backdrop click in the desktop project, timeout: 300000)
+  ⎿ File created successfully at: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\tests\e2e\zz-debug.spec.ts (file state is current in your context — no need to Read it back)
+  ⎿ Running 1 test using 1 worker
+  ⎿ 
+  ⎿ {"x":510,"y":24,"width":420,"height":852}
+  ⎿ CLICK HTML  470 -16
+  ⎿ open? true
+  ⎿   ok 1 [desktop] › tests\e2e\zz-debug.spec.ts:6:1 › debug backdrop (4.1s)
+  ⎿ 
+  ⎿   1 passed (15.6s)
+
+● Found it: the desktop card was stretching to full height (`height: auto` on a fixed-position dialog) and my test clicked outside the viewport. Fixing both.
+
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui..., old_string:   max-width: calc(100vw - 2 * var(--gutter-desktop));
+  height: auto;, new_string:   max-width: calc(100vw - 2 * var(--gutter-desktop));
+  /* Not `auto`: betwee...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\tests\..., old_string:     expect(Math.abs(box.y + box.height / 2 - viewport.height / 2)).toBeLessTh..., new_string:     expect(Math.abs(box.y + box.height / 2 - viewport.height / 2)).toBeLessTh...)
+  → Bash(command: rm tests/e2e/zz-debug.spec.ts && npx playwright test settings 2>&1 | tail -40, description: Remove the debug spec and rerun the settings e2e tests, timeout: 600000)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui\styles\app.css has been updated successfully. (note: the file had been modified on disk since you last read it — the edit applied cleanly, but the file contains other changes not in your context. Read it before edits that depend on surrounding content.)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\tests\e2e\settings.spec.ts has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ Running 20 tests using 8 workers
+  ⎿ 
+  ⎿   -   6 [mobile] › tests\e2e\settings.spec.ts:180:3 › located near Portagem › desktop: the settings view is a centred card that closes on its backdrop
+  ⎿   ok  5 [mobile] › tests\e2e\settings.spec.ts:160:3 › located near Portagem › phone: the settings view fills the screen (7.0s)
+  ⎿   ok  3 [mobile] › tests\e2e\settings.spec.ts:139:3 › located near Portagem › the settings view closes with Escape and gives the focus back (7.4s)
+  ⎿   ok  4 [mobile] › tests\e2e\settings.spec.ts:116:3 › located near Portagem › the direction filter still decides which buses are listed (7.5s)
+  ⎿   ok  1 [mobile] › tests\e2e\settings.spec.ts:97:3 › located near Portagem › highlighted rows keep the time columns aligned (7.5s)
+  ⎿   ok  8 [mobile] › tests\e2e\settings.spec.ts:243:3 › located near Portagem › opens with the defaults when the stored settings cannot be read (7.6s)
+  ⎿   ok  7 [mobile] › tests\e2e\settings.spec.ts:213:3 › located near Portagem › works for the session when the setting cannot be saved (7.9s)
+  ⎿   ok  2 [mobile] › tests\e2e\settings.spec.ts:40:3 › located near Portagem › the Hugo profile is off by default, highlights when on and is remembered (8.9s)
+  ⎿   ok  9 [mobile] › tests\e2e\settings.spec.ts:261:3 › Hugo profile on, at Fernando Namora › highlights the next two buses towards Portagem (5.8s)
+  ⎿   ok 10 [mobile] › tests\e2e\settings.spec.ts:295:3 › Hugo profile on, at Loja do Cidadão › shows the stop with the soonest bus to Fernando Namora (4.3s)
+  ⎿   -  11 [desktop] › tests\e2e\settings.spec.ts:160:3 › located near Portagem › phone: the settings view fills the screen
+  ⎿   ok 13 [desktop] › tests\e2e\settings.spec.ts:116:3 › located near Portagem › the direction filter still decides which buses are listed (8.3s)
+  ⎿   ok 15 [desktop] › tests\e2e\settings.spec.ts:97:3 › located near Portagem › highlighted rows keep the time columns aligned (8.2s)
+  ⎿   ok 12 [desktop] › tests\e2e\settings.spec.ts:139:3 › located near Portagem › the settings view closes with Escape and gives the focus back (8.7s)
+  ⎿   ok 16 [desktop] › tests\e2e\settings.spec.ts:180:3 › located near Portagem › desktop: the settings view is a centred card that closes on its backdrop (10.3s)
+  ⎿   ok 14 [desktop] › tests\e2e\settings.spec.ts:40:3 › located near Portagem › the Hugo profile is off by default, highlights when on and is remembered (11.2s)
+  ⎿   ok 19 [desktop] › tests\e2e\settings.spec.ts:261:3 › Hugo profile on, at Fernando Namora › highlights the next two buses towards Portagem (7.3s)
+  ⎿   ok 17 [desktop] › tests\e2e\settings.spec.ts:213:3 › located near Portagem › works for the session when the setting cannot be saved (12.7s)
+  ⎿ … +5 more lines
+
+● Settings e2e tests pass on both layouts. Taking screenshots to check the look of the settings view and highlighted rows before the final full run.
+
+  → Write(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\tests\..., content: import { expect, test } from '@playwright/test';
+import { stubNetwork, WEEKDA...)
+  → Bash(command: export SHOTS_DIR="C:/Users/haraujo/AppData/Local/Temp/claude/9c1be12bb83f3069..., description: Capture screenshots of the sheet and settings view, then remove the temporary..., timeout: 300000)
+  ⎿ File created successfully at: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\tests\e2e\zz-shots.spec.ts (file state is current in your context — no need to Read it back)
+  ⎿ Running 2 tests using 2 workers
+  ⎿ 
+  ⎿   ok 1 [mobile] › tests\e2e\zz-shots.spec.ts:12:1 › shots (4.5s)
+  ⎿   ok 2 [desktop] › tests\e2e\zz-shots.spec.ts:12:1 › shots (4.6s)
+  ⎿ 
+  ⎿   2 passed (15.0s)
+  ⎿ desktop-main.png
+  ⎿ desktop-settings.png
+  ⎿ mobile-main.png
+  ⎿ mobile-settings.png
+  → Read(file_path: C:\Users\haraujo\AppData\Local\Temp\claude\9c1be12bb83f3069\67c0470b-1576-408...)
+  → Read(file_path: C:\Users\haraujo\AppData\Local\Temp\claude\9c1be12bb83f3069\67c0470b-1576-408...)
+  → Read(file_path: C:\Users\haraujo\AppData\Local\Temp\claude\9c1be12bb83f3069\67c0470b-1576-408...)
+  → Read(file_path: C:\Users\haraujo\AppData\Local\Temp\claude\9c1be12bb83f3069\67c0470b-1576-408...)
+  → Bash(command: npm run lint 2>&1 | tail -6; npm run typecheck 2>&1 | tail -4; npm test 2>&1 ..., description: Run the full verification: lint, typecheck, unit and e2e tests, timeout: 600000)
+  ⎿ > metro@0.0.0 lint
+  ⎿ > eslint . && prettier --check .
+  ⎿ 
+  ⎿ Checking formatting...
+  ⎿ All matched files use Prettier code style!
+  ⎿ 
+  ⎿ > metro@0.0.0 typecheck
+  ⎿ > node ./node_modules/typescript7/bin/tsc --noEmit -p tsconfig.json
+  ⎿ 
+  ⎿ 
+  ⎿  Test Files  14 passed (14)
+  ⎿       Tests  181 passed (181)
+  ⎿    Start at  11:37:52
+  ⎿    Duration  914ms (transform 55%, import 30%, tests 9%, worker 5%)
+  ⎿ 
+  ⎿   ok 62 [desktop] › tests\e2e\settings.spec.ts:180:3 › located near Portagem › desktop: the settings view is a centred card that closes on its backdrop (8.2s)
+  ⎿   ok 63 [desktop] › tests\e2e\settings.spec.ts:213:3 › located near Portagem › works for the session when the setting cannot be saved (8.7s)
+  ⎿   ok 64 [desktop] › tests\e2e\settings.spec.ts:243:3 › located near Portagem › opens with the defaults when the stored settings cannot be read (7.5s)
+  ⎿   ok 65 [desktop] › tests\e2e\settings.spec.ts:261:3 › Hugo profile on, at Fernando Namora › highlights the next two buses towards Portagem (7.2s)
+  ⎿   ok 66 [desktop] › tests\e2e\settings.spec.ts:295:3 › Hugo profile on, at Loja do Cidadão › shows the stop with the soonest bus to Fernando Namora (7.7s)
+  ⎿ … +29 more lines
+
+● Play 016 is implemented in the `metro` worktree as the plan specifies, uncommitted and ready for DevOps. Lint, typecheck, the 181 unit tests and the Playwright suite (56 passed, 10 skipped as layout-specific) all pass.
+
+- **Domain** (`src/domain/`):
+  - `settings.ts` holds the settings type, its default and a tolerant parser.
+  - `ownerProfile.ts` holds the profile rules: commute destination, preferred stop near Loja do Cidadão / Aeminium, which trips to highlight, and which rows to show.
+  - `upcomingArrivals` in `buses.ts` gained the optional `onwardStopId`, decided from each trip's stop sequence.
+- **Settings UI**:
+  - `useSettings` reads and writes `localStorage` and keeps working for the session when storage fails.
+  - `SettingsButton` floats top right on the phone and sits in the panel header on desktop.
+  - `SettingsView` is a native `<dialog>`: full screen on the phone, a centred 420px card on desktop.
+- **App wiring**: `App.tsx` now follows a default stop (nearest or profile-chosen) everywhere it used the nearest one, and passes the commute arrivals to the sheet. The sheet and stop marker get the new "Profile stop" kind.
+- **Sheet**: highlighted rows are styled and always among the four listed, and the minimised sheet shows the soonest highlighted bus.
+- **Tests**: new `settings.test.ts` and `ownerProfile.test.ts`, `onwardStopId` cases in `buses.test.ts`, shared e2e stubs moved to `tests/e2e/support.ts`, and a new `settings.spec.ts`. The existing `map.spec.ts` tests are unchanged apart from importing the shared stubs.
+
+Details that go beyond or differ from the plan's wording:
+
+- The desktop card uses `height: fit-content`, because `auto` made the dialog stretch to the full window height.
+- The "could not be saved" note has `role="status"` so screen readers announce it.
+- `settings.spec.ts` has a few cases the plan did not list: Esc and keyboard use, the backdrop click, unreadable storage, column alignment of highlighted rows, and the direction filter winning over the highlight.
+- Tapping the true nearest stop while the profile shows the other one is implemented but has no e2e test; the by-hand check in the plan's Verification section covers it.
+
+`documentation/ontologies/` is empty, so there were no ontology terms to conform to. Nothing under `documentation/` was touched.

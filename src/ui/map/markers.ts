@@ -22,8 +22,18 @@ export function createUserMarker(): HTMLElement {
   return el;
 }
 
-/** Whether the stop shown in the sheet is the nearest one or one the user tapped. */
-export type StopKind = 'nearest' | 'selected';
+/**
+ * Why the stop shown in the sheet is the one shown: it is the nearest, the user tapped it, or the
+ * owner profile chose it over the nearest.
+ */
+export type StopKind = 'nearest' | 'selected' | 'profile';
+
+/** How each kind is named: on the stop marker, the sheet's region and its eyebrow. */
+export const STOP_KIND_LABELS: Record<StopKind, string> = {
+  nearest: 'Nearest stop',
+  selected: 'Selected stop',
+  profile: 'Profile stop',
+};
 
 /** The stop shown in the sheet: a red dot in a halo, with the stop's name in a pill above it. */
 export function createStopMarker(name: string, kind: StopKind): HTMLElement {
@@ -35,10 +45,7 @@ export function createStopMarker(name: string, kind: StopKind): HTMLElement {
 }
 
 export function updateStopMarker(el: HTMLElement, name: string, kind: StopKind): void {
-  el.setAttribute(
-    'aria-label',
-    `${kind === 'selected' ? 'Selected stop' : 'Nearest stop'}: ${name}`,
-  );
+  el.setAttribute('aria-label', `${STOP_KIND_LABELS[kind]}: ${name}`);
   const label = el.querySelector<HTMLElement>('.marker-stop__label');
   if (label) label.textContent = name;
 }

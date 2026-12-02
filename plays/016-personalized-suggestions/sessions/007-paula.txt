@@ -1,0 +1,417 @@
+> You are the Autopilot Planner for this play, but you are NOT planning anything now: the user has just APPROVED this play. You are working on its branch `016-personalized-suggestions`: the directory you are in is the specs repository's worktree on that branch, and the play's code is in the attached worktrees. The code branches stay unmerged for the user to review; the specs branch — with your document — is squash-merged into the default branch once you finish. Your job in this session is to document what was actually implemented, so that someone meeting this part of the product later understands it without reading the diff.
+
+STEP 1 — Find out what was built. Read `plays/016-personalized-suggestions/intent.md` and `plays/016-personalized-suggestions/plan.md`, then read the real changes on the `016-personalized-suggestions` branch of the project's repositories (`git log` and `git diff` against the default branch it was cut from). Where the plan and the code disagree, the CODE is the truth — the plan is only what was intended.
+
+STEP 2 — Find where it belongs. List `documentation/modules/` and read what is already there.
+- If a document there ALREADY covers this play, UPDATE it. Do not add a second document about the same thing.
+- Otherwise place a new document, respecting the granularity that already exists. If there are module folders, they are this product's modules: put the document in the one this play belongs to, and only create a new module folder if this play genuinely is a new part of the product. If the documents are flat, keep them flat.
+- If `documentation/modules/` is EMPTY, you are choosing the structure. Judge the size of the product from the vision, the tech stack and the repositories, then pick a granularity you would still be happy with after twenty more plays: a small product is served well by a few flat documents, a larger one by a handful of module folders. Say in one line why you chose what you chose.
+- DEPTH LIMIT: only `documentation/modules/<name>.md` or `documentation/modules/<module>/<name>.md` are possible. There is no third level — do not try to nest deeper.
+
+STEP 3 — Write it. Describe the PRODUCT, not the changeset: what this part does, how it behaves, the decisions and constraints worth knowing, and anything a future implementer would trip over. No changelog, no diff, no "we changed X to Y", no restating the intent. Keep it concise and concrete. Do not commit — Building commits your document on the play's branch once you finish. Then end your turn with a short statement of what you wrote and where — not a question.
+
+PROJECT CONTEXT FILES: this project keeps its documentation under `documentation/`; the documents in `documentation/context/` are shared by every play and apply to all work. Read ALL of them before doing anything and make your work conform to them: `documentation/context/vision.md` (the problem, users, and product direction), `documentation/context/tech.md` (overall architecture plus the technology used in each repository). Only the Architect writes `documentation/context/vision.md` and `documentation/context/tech.md`; treat every other document as read-only reference the user maintains, and do not create, move or edit anything under `documentation/` EXCEPT `documentation/modules/` and `documentation/ontologies/`, which you may write in this session.
+
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\plays\...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\plays\...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume...)
+  → Glob(pattern: documentation/**/*)
+  → Bash(command: git log --oneline -8 && git diff --stat main...HEAD && git worktree list, description: Show branch commits, changed files versus main, and worktrees)
+  ⎿ 1	<!--
+  ⎿ 2	  Product Vision — maintained by the Autopilot Architect.
+  ⎿ 3	  Lives in the PROJECT ROOT and is loaded into every agent's context (like CLAUDE.md),
+  ⎿ 4	  so keep it CONCISE: a shared north star every play must conform to, not a spec.
+  ⎿ 5	-->
+  ⎿ 6	
+  ⎿ 7	# Product Vision
+  ⎿ 8	
+  ⎿ 9	## Problem
+  ⎿ 10	Coimbra Metrobus riders can't easily see where the buses are right now or how soon one
+  ⎿ 11	will reach their stop, so deciding when to leave home or work is guesswork.
+  ⎿ 12	
+  ⎿ 13	## Vision
+  ⎿ 14	A mobile-first web app that opens straight onto a map showing where you are, your nearest
+  ⎿ 15	Metrobus stop (or any stop you tap), the live position of every Metrobus bus, and how many
+  ⎿ 16	minutes each approaching bus is from that stop. You look at it and decide when to leave.
+  ⎿ 17	
+  ⎿ 18	## Target users
+  ⎿ 19	- **Primary: the owner.** A regular Metrobus rider checking a phone before heading out.
+  ⎿ 20	  They need to see at a glance how far away the next buses are. They can switch on a built-in
+  ⎿ … +32 more lines
+  ⎿ 1	<!--
+  ⎿ 2	  Tech Stack — maintained by the Autopilot Architect.
+  ⎿ 3	  Lives in the PROJECT ROOT and is loaded into every agent's context (like CLAUDE.md),
+  ⎿ 4	  so keep it CONCISE. A play may touch every repository or just a subset, so the
+  ⎿ 5	  per-repository section below must make it explicit which technology each repo uses —
+  ⎿ 6	  that is the Developer's source of truth for what to build with, where.
+  ⎿ 7	-->
+  ⎿ 8	
+  ⎿ 9	# Tech Stack
+  ⎿ 10	
+  ⎿ 11	## Architecture overview
+  ⎿ 12	- **One static, client-side React PWA** at the root of the `metro` repository. There is no
+  ⎿ 13	  backend, database, auth or accounts. The browser does everything: it fetches, parses, estimates
+  ⎿ 14	  and renders.
+  ⎿ 15	- **Code layers (in `src/`):**
+  ⎿ 16	  - `sources/`: source adapters. Each one fetches a third-party source and maps it into our own
+  ⎿ 17	    domain model (stops, shapes, trips). Only an adapter knows its source's format.
+  ⎿ 18	  - `domain/`: pure logic and types (geo, Lisbon time, holidays, nearest stop, interpolation,
+  ⎿ 19	    countdowns). No DOM or React code.
+  ⎿ 20	  - `ui/`: React, the MapLibre map, the sheet, hooks and plain CSS.
+  ⎿ … +73 more lines
+  ⎿ 1	I want to create a personalized experience for my exact use case.
+  ⎿ 2	
+  ⎿ 3	Add a settings view where you can enable the "Hugo profile", disabled by default.
+  ⎿ 4	
+  ⎿ 5	When I am close to the Fernando Namora stop, highlight the two next buses (if available) in the sheet panel going in the direction of Portagem. When I am closer to Portagem, highlight two going in the direction of Fernando Namora.
+  ⎿ 6	
+  ⎿ 7	When I am close to Loja do Cidadão or Aeminium, select the stop that has the closest bus going to Fernando Namora. Currently it chooses the closest one, and I have to manually check both for the shortest time. 
+  ⎿ 1	# Play 016 — Personalized suggestions (the "Hugo profile")
+  ⎿ 2	
+  ⎿ 3	## Context
+  ⎿ 4	
+  ⎿ 5	The owner commutes between **Fernando Namora** and **Portagem** and wants the app to do the
+  ⎿ 6	checking he does by hand today. The play adds a **settings view** with one switch, **"Hugo
+  ⎿ 7	profile"**, off by default and remembered on the device. With it on, the app applies three fixed
+  ⎿ 8	rules; with it off, nothing changes for anyone.
+  ⎿ 9	
+  ⎿ 10	`documentation/context/vision.md` and `tech.md` were already updated for this play (one built-in
+  ⎿ 11	owner profile; settings in `localStorage`; profile rules as pure functions in `domain/`, settings
+  ⎿ 12	view in `ui/`). The user declined a UI prototype, so the UI below is specified here and is final.
+  ⎿ 13	
+  ⎿ 14	**Repositories touched: `metro` only** (the single attached repository; app code under `src/` and
+  ⎿ 15	`tests/`). No new dependency, no backend. The Developer must **not** edit anything under
+  ⎿ 16	`documentation/` (the Planner documents what shipped afterwards).
+  ⎿ 17	
+  ⎿ 18	## Agreed behaviour (answers from the user)
+  ⎿ 19	
+  ⎿ 20	All three rules need the profile **on**, the stops loaded and a **known location**
+  ⎿ … +188 more lines
+  ⎿ documentation\context\.gitkeep
+  ⎿ documentation\context\tech.md
+  ⎿ documentation\context\vision.md
+  ⎿ documentation\design\001-project-structure-prototype.html
+  ⎿ documentation\modules\.gitkeep
+  ⎿ documentation\modules\app-platform.md
+  ⎿ documentation\modules\map-screen.md
+  ⎿ documentation\modules\timetable-and-estimates.md
+  ⎿ documentation\ontologies\.gitkeep
+  ⎿ 6a2bb4c chore(play): record play 016 sessions and workflow state
+  ⎿ 838e972 feat(profile): add the Hugo profile and a settings view
+  ⎿ e5fb977 Start play 016
+  ⎿ 2eb4b10 Remove the clock and hourglass icons from the sheet
+  ⎿ 93e130a feat(map): draw short-turn lines as their longer line
+  ⎿ 7695a70 Drop peer flags from package-lock
+  ⎿ 3bce54a Add domain ontology instructions to autopilot skills
+  ⎿ a3eab02 fix(map): merge directions per vertex group, not per line
+  ⎿  plays/016-personalized-suggestions/devops.yaml     |   2 +
+  ⎿  plays/016-personalized-suggestions/positions.yaml  |   2 +-
+  ⎿  .../sessions/004-dave.pty                          |  67 ++
+  ⎿  .../sessions/004-dave.txt                          | 155 ++++
+  ⎿  .../sessions/005-gui.pty                           | 794 +++++++++++++++++
+  ⎿  .../sessions/005-gui.txt                           | 992 +++++++++++++++++++++
+  ⎿  .../sessions/info.yaml                             |  59 +-
+  ⎿  plays/016-personalized-suggestions/workflow.yaml   |   4 +-
+  ⎿  src/domain/buses.test.ts                           |  87 ++
+  ⎿  src/domain/buses.ts                                |  19 +-
+  ⎿  src/domain/ownerProfile.test.ts                    | 237 +++++
+  ⎿  src/domain/ownerProfile.ts                         | 129 +++
+  ⎿ … +19 more lines
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume...)
+  → Bash(command: git diff main...HEAD -- src/domain/buses.ts src/domain/ownerProfile.ts src/do..., description: Show the source diff of the play against main)
+  → Bash(command: git diff main...HEAD -- src/ui/styles/app.css tests/e2e/support.ts tests/e2e/..., description: Show the CSS and e2e support diff and working tree status)
+  ⎿ 1	# App platform
+  ⎿ 2	
+  ⎿ 3	Metro is one static, client-side React PWA at the root of the `metro` repository. It has no
+  ⎿ 4	server, no database and no accounts. The code is organised as follows:
+  ⎿ 5	- `src/sources/`: data source adapters.
+  ⎿ 6	- `src/domain/`: pure logic and types.
+  ⎿ 7	- `src/ui/`: React, MapLibre and CSS.
+  ⎿ 8	- `tests/`: fixtures and Playwright end-to-end tests.
+  ⎿ 9	
+  ⎿ 10	`README.md` lists the scripts and how to run the app.
+  ⎿ 11	
+  ⎿ 12	## Build and hosting
+  ⎿ 13	
+  ⎿ 14	- Vite builds the app into `dist/` with `base: './'`, so every path is relative and the build
+  ⎿ 15	  works on any static host or under any sub-path.
+  ⎿ 16	- It is hosted on GitHub Pages, at `https://hdaraujo.github.io/metro/`. The
+  ⎿ 17	  `.github/workflows/pages.yml` workflow runs on every push to `main` and on demand: `npm ci`,
+  ⎿ 18	  `npm run lint`, `npm test`, `npm run build`, then it uploads `dist/` and deploys it. The
+  ⎿ 19	  repository's Pages source must be set to "GitHub Actions". The Playwright tests are not part
+  ⎿ 20	  of the workflow.
+  ⎿ … +62 more lines
+  ⎿ 1	# Map screen
+  ⎿ 2	
+  ⎿ 3	Metro has one screen: a full-viewport map with a content sheet over it. It shows where the user
+  ⎿ 4	is, their nearest Metrobus stop (or any stop they tap), every Metrobus bus in service, and a
+  ⎿ 5	countdown for each bus heading towards that stop. The approved
+  ⎿ 6	prototype (`documentation/design/001-project-structure-prototype.html`) is the visual
+  ⎿ 7	specification. Code lives in `src/ui/`.
+  ⎿ 8	
+  ⎿ 9	## Layout
+  ⎿ 10	
+  ⎿ 11	- **Phone** (below `min-width: 768px`): a "Metro" wordmark chip at the top left. At the bottom
+  ⎿ 12	  there is a stack of a controls row (the OSM attribution on the left, the locate button on the
+  ⎿ 13	  right) above a bottom sheet. The sheet's height follows its content, and it can be minimised
+  ⎿ 14	  (see [Minimising the phone sheet](#minimising-the-phone-sheet)).
+  ⎿ 15	- **Desktop** (768px and wider): a 380px floating panel at the top left, titled "Metro". It holds
+  ⎿ 16	  the same content as the phone sheet, always expanded: it has no handle and cannot be minimised.
+  ⎿ 17	  The locate button sits at the bottom right, with the attribution below it.
+  ⎿ 18	- **Stacking.** `.map` has `z-index: 0` so that it forms its own stacking context. Marker
+  ⎿ 19	  z-indexes (for example `.marker-bus--approaching`, which lifts approaching buses above the
+  ⎿ 20	  others) then stay inside the map, and the wordmark, sheet, panel and controls, which come later
+  ⎿ … +364 more lines
+  ⎿ 1	# Timetable data and bus estimates
+  ⎿ 2	
+  ⎿ 3	There is no backend. The browser fetches the Metro Mondego timetable ("Horários Metrobus")
+  ⎿ 4	directly, because the source allows cross-origin requests. Bus positions are **estimated from the
+  ⎿ 5	timetable**. Every estimate carries `source: 'scheduled'`, and the UI always marks it as estimated (see
+  ⎿ 6	`map-screen.md` for how).
+  ⎿ 7	There is no live feed yet.
+  ⎿ 8	
+  ⎿ 9	The code is split in two:
+  ⎿ 10	- `src/sources/metrobusTimetable.ts` is the only code that knows the source's format.
+  ⎿ 11	- `src/domain/` holds pure logic with no DOM or React code.
+  ⎿ 12	
+  ⎿ 13	## Source adapter
+  ⎿ 14	
+  ⎿ 15	The files are fetched from `https://planearviagem.metromondego.pt/data/`. The data is
+  ⎿ 16	undocumented, has no stated licence, and may change without notice.
+  ⎿ 17	
+  ⎿ 18	| File | Becomes | Notes |
+  ⎿ 19	| --- | --- | --- |
+  ⎿ 20	| `stops.json` | `Stop[]` | 39 stops. Names are unique. Câmara, Mercado and República each exist twice, as `(asc)` and `(desc)` stops, one per direction. |
+  ⎿ … +117 more lines
+  ⎿ <persisted-output>
+  ⎿ Output too large (36.9KB). Full output saved to: C:\Users\haraujo\.claude\projects\C--Users-haraujo--building-data-projects-003-metro-worktrees-016-metro\80abb243-edd3-4bf1-b43c-11c0412175e5\tool-results\b3jum3q1f.txt
+  ⎿ 
+  ⎿ Preview (first 2KB):
+  ⎿ diff --git a/src/domain/buses.ts b/src/domain/buses.ts
+  ⎿ index 686ca49..349a75c 100644
+  ⎿ --- a/src/domain/buses.ts
+  ⎿ +++ b/src/domain/buses.ts
+  ⎿ @@ -158,19 +158,35 @@ export interface ArrivalsInput {
+  ⎿    clock: LisbonClock;
+  ⎿    tripsByDayType: ReadonlyMap<DayType, readonly Trip[]>;
+  ⎿    now: Date;
+  ⎿ +  /**
+  ⎿ +   * List only the trips that go on to this stop after calling at `stop`. Decided from each trip's
+  ⎿ +   * stop sequence, never from its direction code.
+  ⎿ +   */
+  ⎿ +  onwardStopId?: string;
+  ⎿ +}
+  ⎿ +
+  ⎿ +/**
+  ⎿ … +31 more lines
+  ⎿ diff --git a/src/ui/styles/app.css b/src/ui/styles/app.css
+  ⎿ index 3ed7471..350ba37 100644
+  ⎿ --- a/src/ui/styles/app.css
+  ⎿ +++ b/src/ui/styles/app.css
+  ⎿ @@ -243,6 +243,26 @@ button {
+  ⎿    pointer-events: auto;
+  ⎿  }
+  ⎿  
+  ⎿ +/* Phone: floating at the top right, like the locate button. In the desktop panel's header it is a
+  ⎿ +   plain icon button (see `.panel__header`). */
+  ⎿ +.settings-button {
+  ⎿ +  position: absolute;
+  ⎿ +  top: var(--gutter-phone);
+  ⎿ +  right: var(--gutter-phone);
+  ⎿ +  width: var(--touch-target);
+  ⎿ +  height: var(--touch-target);
+  ⎿ +  display: flex;
+  ⎿ +  align-items: center;
+  ⎿ +  justify-content: center;
+  ⎿ +  padding: 0;
+  ⎿ … +332 more lines
+  → Read(file_path: C:\Users\haraujo\.claude\projects\C--Users-haraujo--building-data-projects-00...)
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\tests\...)
+  ⎿ 1	import { expect, test, type Page } from '@playwright/test';
+  ⎿ 2	import { NEAR_PORTAGEM, stubNetwork, WEEKDAY_10_44_LISBON } from './support';
+  ⎿ 3	
+  ⎿ 4	/** The stops of the owner profile's commute, as in `tests/fixtures/stops.json`. */
+  ⎿ 5	const AT_FERNANDO_NAMORA = { latitude: 40.203989, longitude: -8.4009 };
+  ⎿ 6	const AT_LOJA_DO_CIDADAO = { latitude: 40.21035, longitude: -8.432479 };
+  ⎿ 7	
+  ⎿ 8	const HIGHLIGHTED = /bus-list__row--highlighted/;
+  ⎿ 9	
+  ⎿ 10	const settingsButton = (page: Page) => page.getByRole('button', { name: 'Settings', exact: true });
+  ⎿ 11	const settingsDialog = (page: Page) => page.getByRole('dialog', { name: 'Settings' });
+  ⎿ 12	const profileSwitch = (page: Page) =>
+  ⎿ 13	  settingsDialog(page).getByRole('switch', { name: 'Hugo profile' });
+  ⎿ 14	
+  ⎿ 15	async function openSettings(page: Page) {
+  ⎿ 16	  await settingsButton(page).click();
+  ⎿ 17	  await expect(settingsDialog(page)).toBeVisible();
+  ⎿ 18	}
+  ⎿ 19	
+  ⎿ 20	async function closeSettings(page: Page) {
+  ⎿ … +305 more lines
+  ⎿ 1	diff --git a/src/domain/buses.ts b/src/domain/buses.ts
+  ⎿ 2	index 686ca49..349a75c 100644
+  ⎿ 3	--- a/src/domain/buses.ts
+  ⎿ 4	+++ b/src/domain/buses.ts
+  ⎿ 5	@@ -158,19 +158,35 @@ export interface ArrivalsInput {
+  ⎿ 6	   clock: LisbonClock;
+  ⎿ 7	   tripsByDayType: ReadonlyMap<DayType, readonly Trip[]>;
+  ⎿ 8	   now: Date;
+  ⎿ 9	+  /**
+  ⎿ 10	+   * List only the trips that go on to this stop after calling at `stop`. Decided from each trip's
+  ⎿ 11	+   * stop sequence, never from its direction code.
+  ⎿ 12	+   */
+  ⎿ 13	+  onwardStopId?: string;
+  ⎿ 14	+}
+  ⎿ 15	+
+  ⎿ 16	+/**
+  ⎿ 17	+ * Whether `trip` calls at `onwardStopId` after its boarding call `call`. The onward call may be
+  ⎿ 18	+ * the trip's last stop, since a rider can alight there.
+  ⎿ 19	+ */
+  ⎿ 20	+function goesOnTo(trip: Trip, call: StopTime, onwardStopId: string): boolean {
+  ⎿ … +944 more lines
+  → Read(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\do...)
+  → Grep(pattern: readyToFit|firstFit|fitRequest|setSelectedStopId|directionChoice|setSettingsOpen, path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\src\ui..., output_mode: content, -C: 3)
+  → Bash(command: git diff main...HEAD -- src/domain/buses.test.ts | head -120; tail -60 plays/..., description: Show the buses test diff and the end of the developer session transcript)
+  ⎿ 1	import { describe, expect, it } from 'vitest';
+  ⎿ 2	import stopsJson from '../../tests/fixtures/stops.json';
+  ⎿ 3	import tripsJson from '../../tests/fixtures/trips-DU.sample.json';
+  ⎿ 4	import { parseStops, parseTrips, stopIdsByName } from '../sources/metrobusTimetable';
+  ⎿ 5	import { upcomingArrivals } from './buses';
+  ⎿ 6	import { lisbonClock } from './lisbonTime';
+  ⎿ 7	import {
+  ⎿ 8	  commuteDestination,
+  ⎿ 9	  highlightedTripIds,
+  ⎿ 10	  HIGHLIGHT_COUNT,
+  ⎿ 11	  OWNER_COMMUTE,
+  ⎿ 12	  ownerPreferredStop,
+  ⎿ 13	  ownerStops,
+  ⎿ 14	  rowsWithHighlights,
+  ⎿ 15	} from './ownerProfile';
+  ⎿ 16	import type { DayType, Stop, Trip } from './types';
+  ⎿ 17	
+  ⎿ 18	const stops = parseStops(stopsJson);
+  ⎿ 19	const weekdayTrips = parseTrips(tripsJson, stopIdsByName(stops), 'DU');
+  ⎿ 20	const tripsByDayType = new Map<DayType, Trip[]>([['DU', weekdayTrips]]);
+  ⎿ … +218 more lines
+  ⎿ 45-  const { tripsByDayType, loading: tripsLoading } = useTimetable(network, now);
+  ⎿ 46-  const { settings, update: updateSettings, saved: settingsSaved } = useSettings();
+  ⎿ 47-  // Not persisted: the app always opens on the map.
+  ⎿ 48:  const [settingsOpen, setSettingsOpen] = useState(false);
+  ⎿ 49-
+  ⎿ 50-  const stopsById = useMemo(() => new Map(network?.stops.map((s) => [s.id, s])), [network]);
+  ⎿ 51-  const shapesById = useMemo(
+  ⎿ --
+  ⎿ 102-  // ---------- Selected stop ----------
+  ⎿ 103-  // A stop the user tapped on the map, held by id so that a network refresh cannot leave it stale.
+  ⎿ 104-  // Not persisted, like `sheetCollapsed`. The default stop is never shown as "selected".
+  ⎿ 105:  const [selectedStopId, setSelectedStopId] = useState<string | null>(null);
+  ⎿ 106-  const selected: Stop | null =
+  ⎿ 107-    selectedStopId !== null && selectedStopId !== defaultStopId
+  ⎿ 108-      ? (stopsById.get(selectedStopId) ?? null)
+  ⎿ --
+  ⎿ 161-  );
+  ⎿ 162-  // Tied to the stop it was chosen at, so it falls back to both directions when the stop changes.
+  ⎿ 163-  // Not persisted, like `sheetCollapsed`.
+  ⎿ 164:  const [directionChoice, setDirectionChoice] = useState<{
+  ⎿ … +72 more lines
+  ⎿ diff --git a/src/domain/buses.test.ts b/src/domain/buses.test.ts
+  ⎿ index dd921ee..cb71f58 100644
+  ⎿ --- a/src/domain/buses.test.ts
+  ⎿ +++ b/src/domain/buses.test.ts
+  ⎿ @@ -294,6 +294,93 @@ describe('upcomingArrivals', () => {
+  ⎿      // 25:21:42 on the 23rd's timetable is 01:21:42 on the 24th in Lisbon, 00:21:42 UTC.
+  ⎿      expect(arrivals[0]?.arrivalAt).toBe('2026-09-24T00:21:42.000Z');
+  ⎿    });
+  ⎿ +
+  ⎿ +  describe('with `onwardStopId`', () => {
+  ⎿ +    // Wednesday 23 September 2026, 10:44 in Lisbon (UTC+1).
+  ⎿ +    const weekdayMorning = '2026-09-23T09:44:00Z';
+  ⎿ +    const onwardAt = (stopName: string, onwardName: string, iso = weekdayMorning) => {
+  ⎿ +      const now = new Date(iso);
+  ⎿ +      return upcomingArrivals({
+  ⎿ +        stop: stopNamed(stopName),
+  ⎿ +        clock: lisbonClock(now),
+  ⎿ +        tripsByDayType,
+  ⎿ +        now,
+  ⎿ +        onwardStopId: stopNamed(onwardName).id,
+  ⎿ … +138 more lines
+  → Write(file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume..., content: # Settings and the owner profile
+
+Metro has one setting: the **"Hugo profile"...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume..., old_string: - **Phone** (below `min-width: 768px`): a "Metro" wordmark chip at the top le..., new_string: - **Phone** (below `min-width: 768px`): a "Metro" wordmark chip at the top le...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume..., old_string: the user tapped (the **selected stop**) if there is one, and otherwise the **..., new_string: the user tapped (the **selected stop**) if there is one, and otherwise the **...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume..., old_string:   which helps after panning. Tapping the *nearest* stop clears the selection ..., new_string:   which helps after panning. Tapping the *default* stop clears the selection ...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume..., old_string: The first matching rule decides the content. For the two stop states, the she..., new_string: The first matching rule decides the content. For the stop states, the sheet r...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume..., old_string: | Located, and the stops are loaded | The nearest stop ("Nearest stop") |
+
+Be..., new_string: | Located, and the stops are loaded | The default stop ("Nearest stop", or "P...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume..., old_string:   compact. Nothing says how many more there are.
+- A row is the exported `Bus..., new_string:   compact. Nothing says how many more there are. They are the first 4, except...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume..., old_string:   persisted, just like `sheetCollapsed`. `directions` is memoised on the stop..., new_string:   persisted, just like `sheetCollapsed`. `directions` is memoised on the stop...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume..., old_string:   | Nearest or selected stop | The stop name and distance (if the location is..., new_string:   | Nearest, profile or selected stop | The stop name and distance (if the lo...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume..., old_string: - There is a single **stop marker**, on the shown stop. It looks the same for..., new_string: - There is a single **stop marker**, on the shown stop. It looks the same for...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume..., old_string: - **Default view** (nothing selected): the user, the nearest stop and the soo..., new_string: - **Default view** (nothing selected): the user, the default stop and the soo...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume..., old_string: - After that, the map is reframed only when the user selects or clears a stop..., new_string: - After that, the map is reframed only when the user selects or clears a stop...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume..., old_string: - **The horizon** is longer than any trip (about 70 minutes), so every bus in..., new_string: - **The horizon** is longer than any trip (about 70 minutes), so every bus in...)
+  → Edit(replace_all: false, file_path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\docume..., old_string:   - The clock is fixed at a weekday, 10:44 in Lisbon., new_string:   - The clock is fixed at a weekday, 10:44 in Lisbon.
+  - `tests/e2e/support....)
+  ⎿ File created successfully at: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\documentation\modules\settings-and-owner-profile.md (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\documentation\modules\map-screen.md has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\documentation\modules\map-screen.md has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\documentation\modules\map-screen.md has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\documentation\modules\map-screen.md has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\documentation\modules\map-screen.md has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\documentation\modules\map-screen.md has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\documentation\modules\map-screen.md has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\documentation\modules\map-screen.md has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\documentation\modules\map-screen.md has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\documentation\modules\map-screen.md has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\documentation\modules\map-screen.md has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\documentation\modules\timetable-and-estimates.md has been updated successfully. (file state is current in your context — no need to Read it back)
+  ⎿ The file C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\documentation\modules\app-platform.md has been updated successfully. (file state is current in your context — no need to Read it back)
+
+● Documentation is written; I'm doing one last fact check against the fixtures before finishing.
+
+  → Grep(pattern: "name":\s*"(Aeminium|Loja do Cidadão|Portagem|Fernando Namora)", path: C:\Users\haraujo\.building\data\projects\003-metro\worktrees\016\metro\tests\..., output_mode: content, -C: 8)
+  ⎿ 12-    "coords": {
+  ⎿ 13-      "lat": 40.21697,
+  ⎿ 14-      "lng": -8.438565
+  ⎿ 15-    }
+  ⎿ 16-  },
+  ⎿ 17-  {
+  ⎿ 18-    "id": "269",
+  ⎿ 19-    "code": "cbr_mm027",
+  ⎿ 20:    "name": "Aeminium",
+  ⎿ 21-    "lines": [
+  ⎿ 22-      "S1",
+  ⎿ 23-      "U1"
+  ⎿ 24-    ],
+  ⎿ 25-    "isSuburbanOnly": false,
+  ⎿ 26-    "coords": {
+  ⎿ 27-      "lat": 40.209955,
+  ⎿ 28-      "lng": -8.433587
+  ⎿ --
+  ⎿ 205-    "coords": {
+  ⎿ 206-      "lat": 40.093477,
+  ⎿ … +51 more lines
+
+● The play is documented in `documentation/modules/`, written from the code on the branch and left uncommitted for Building.
+
+- **New: `documentation/modules/settings-and-owner-profile.md`.** The settings and the Hugo profile are a new part of the product, so they get their own flat document alongside the three existing ones. It covers:
+  - how the setting is stored and what happens when storage fails;
+  - the settings view and the CSS and dialog details that are easy to break;
+  - the profile's rules: when it applies, the commute destination, the highlighted buses and the profile stop;
+  - what the profile leaves alone, and what its tests depend on.
+- **Updated: `map-screen.md`.** The screen now follows a default stop (nearest or profile) rather than always the nearest. The edits cover the settings button in both layouts, the "Profile stop" labels, the highlighted-row exception to the 4-row cap, and the minimised row.
+- **Updated: `timetable-and-estimates.md`.** Added the optional `onwardStopId` filter of `upcomingArrivals`.
+- **Updated: `app-platform.md`.** Added the shared `tests/e2e/support.ts` and the two end-to-end specs.
+
+The new document also records three behaviours the plan does not spell out:
+- A stop renamed by the source silently turns the profile off.
+- The profile stop can flip between Aeminium and Loja do Cidadão on its own as buses leave.
+- The profile-stop tests rely on the weekday sample having no trip through Loja do Cidadão.
+
+`documentation/ontologies/` is left empty.

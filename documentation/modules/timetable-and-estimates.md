@@ -120,6 +120,13 @@ boarding call at the stop (the same rule as the countdown above) later than now 
 - **The horizon** is longer than any trip (about 70 minutes), so every bus in service that is
   heading to the stop is within it. It keeps the first bus of the morning from being listed hours
   ahead in the middle of the night.
+- **`onwardStopId` (optional)** keeps only the trips that **go on to** another stop: those with a
+  call at it *after* their boarding call at this stop. The onward call may be the trip's last
+  stop, since a rider can alight there. It is decided from the trip's stop sequence, never from
+  its `outbound`/`inbound` code, which the source has swapped before. Order, horizon and fields
+  are unchanged, and the result is always a subset of the unfiltered list; when the onward stop
+  is the stop itself, it is empty. The owner profile is its only user (see
+  `settings-and-owner-profile.md`).
 
 `countdown.ts` formats the countdowns:
 - `formatCountdown` gives `M:SS` with uncapped minutes: `184` → `3:04`, `3785` → `63:05`. Negative

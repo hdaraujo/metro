@@ -17,6 +17,8 @@
   --color-skeleton: #eeeff2;
   --color-surface: #ffffff;
   --color-map-land: #f1f0eb;
+  /* The blue at about 8% on white: the owner profile's highlighted rows. */
+  --color-highlight-bg: #edf2f8;
 
   /* Accents */
   --color-red: #dc1a32;
