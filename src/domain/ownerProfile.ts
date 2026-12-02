@@ -8,12 +8,18 @@ import { haversineMeters } from './geo';
 import type { LisbonClock } from './lisbonTime';
 import type { DayType, LatLng, Stop, Trip } from './types';
 
-/** The commute's stops, matched by exact name: the source's own join key. */
+/**
+ * The commute's stops, matched by the source's stop id, never by name: the source renames stops
+ * ("Loja do Cidadão" became "Loja de Cidadão") and keeps their ids.
+ */
 export const OWNER_COMMUTE = {
-  /** The two ends of the commute. */
-  ends: ['Fernando Namora', 'Portagem'],
-  /** Two stops about 100 m apart, either of which may have the next bus to Fernando Namora. */
-  alternatives: ['Loja do Cidadão', 'Aeminium'],
+  /** The two ends of the commute: Fernando Namora and Portagem. */
+  ends: ['240', '233'],
+  /**
+   * Loja de Cidadão and Aeminium: two stops about 100 m apart, either of which may have the next
+   * bus to Fernando Namora.
+   */
+  alternatives: ['232', '269'],
 } as const;
 
 /** How many buses towards the commute destination the sheet highlights. */
@@ -27,9 +33,9 @@ export interface OwnerStops {
 
 /** The commute's stops in `stops`; null when any of them is missing, so the profile does nothing. */
 export function ownerStops(stops: readonly Stop[]): OwnerStops | null {
-  const named = (name: string) => stops.find((stop) => stop.name === name);
-  const [fernandoNamora, portagem] = OWNER_COMMUTE.ends.map(named);
-  const alternatives = OWNER_COMMUTE.alternatives.map(named).filter((stop) => stop !== undefined);
+  const withId = (id: string) => stops.find((stop) => stop.id === id);
+  const [fernandoNamora, portagem] = OWNER_COMMUTE.ends.map(withId);
+  const alternatives = OWNER_COMMUTE.alternatives.map(withId).filter((stop) => stop !== undefined);
   if (!fernandoNamora || !portagem) return null;
   if (alternatives.length !== OWNER_COMMUTE.alternatives.length) return null;
   return { fernandoNamora, portagem, alternatives };

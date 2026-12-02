@@ -1,0 +1,39 @@
+sessions:
+  - id: 28dcd1c15ca54396af24a65a39e3ba4b
+    state: finished
+    seq: 1
+    datetime: '2026-12-02T11:53:06.726Z'
+    team: Autopilot
+    agent: Gui
+    logs:
+      pty: 001-gui.pty
+      txt: 001-gui.txt
+    cols: 180
+    rows: 50
+    checkout: primary
+    generic:
+      waiting: false
+      question: null
+    usage:
+      claude-fable-5-2:
+        input: 122
+        output: 53034
+        cache_read: 4633066
+        cache_write_5m: 0
+        cache_write_1h: 378700
+  - id: c434c2c7d5cb45cfbfffa477acc7be29
+    state: finished
+    seq: 2
+    datetime: '2026-12-02T13:37:00.030Z'
+    team: Autopilot
+    agent: Alice
+    logs:
+      pty: 002-alice.pty
+      txt: 002-alice.txt
+    cols: 180
+    rows: 50
+    checkout: primary
+    generic:
+      waiting: false
+      question: null
+next_seq: 3

@@ -26,7 +26,7 @@ const WEEKDAY_MORNING = new Date('2026-09-23T09:44:00Z');
 const MORNING_SECONDS = 10 * 3600 + 44 * 60;
 
 describe('ownerStops', () => {
-  it('finds the commute stops by their exact names', () => {
+  it('finds the commute stops by their ids', () => {
     expect(owner).not.toBeNull();
     expect(owner.fernandoNamora).toBe(stopNamed('Fernando Namora'));
     expect(owner.portagem).toBe(stopNamed('Portagem'));
@@ -34,15 +34,21 @@ describe('ownerStops', () => {
   });
 
   it('is null when any of the four stops is missing', () => {
-    for (const name of [...OWNER_COMMUTE.ends, ...OWNER_COMMUTE.alternatives]) {
-      expect(ownerStops(stops.filter((s) => s.name !== name))).toBeNull();
+    for (const id of [...OWNER_COMMUTE.ends, ...OWNER_COMMUTE.alternatives]) {
+      expect(ownerStops(stops.filter((s) => s.id !== id))).toBeNull();
     }
     expect(ownerStops([])).toBeNull();
   });
 
-  it('does not match a name that only looks alike', () => {
-    const renamed = stops.map((s) => (s.name === 'Portagem' ? { ...s, name: 'portagem' } : s));
-    expect(ownerStops(renamed)).toBeNull();
+  it('still finds a stop the source has renamed', () => {
+    // The source renamed "Loja do Cidadão" after the fixtures were recorded, keeping its id.
+    const renamed = stops.map((s) =>
+      s.name === 'Loja do Cidadão' ? { ...s, name: 'Loja de Cidadão' } : s,
+    );
+    expect(ownerStops(renamed)?.alternatives.map((s) => s.name)).toEqual([
+      'Loja de Cidadão',
+      'Aeminium',
+    ]);
   });
 });
 
